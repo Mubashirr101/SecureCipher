@@ -89,7 +89,7 @@ pyinstaller packaging/SecureCipher.spec
 # -> dist/SecureCipher.exe
 ```
 
-Releases are built automatically by GitHub Actions (`.github/workflows/build.yml`) on a Windows runner: tests run first, the built executable is smoke-tested, and pushing a `v*` tag publishes it to Releases.
+Releases are built automatically by GitHub Actions (`.github/workflows/build.yml`) on a Windows runner: tests run first, the built executable is smoke-tested, and publishing a GitHub Release (or pushing a `v*` tag) attaches the exe to that release.
 
 ## Tests
 
