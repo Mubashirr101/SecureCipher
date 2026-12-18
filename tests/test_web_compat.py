@@ -30,7 +30,7 @@ def real_scrypt(monkeypatch):
 
 
 def _node(mode, d):
-    r = subprocess.run([NODE, SCRIPT, mode, str(d)], capture_output=True, text=True, timeout=600)
+    r = subprocess.run([NODE, SCRIPT, mode, str(d)], capture_output=True, text=True, encoding="utf-8", timeout=600)
     print(r.stdout)
     assert r.returncode == 0, r.stdout + r.stderr
 
@@ -90,11 +90,11 @@ def test_web_and_desktop_formats(tmp_path, real_scrypt):
         out = stego.hide(str(cover), "desktop secret ✓", str(tmp_path / f"s_{name}.png"), pw)
         v["stego"].append({"name": name, "password": pw, "message": "desktop secret ✓", **_rgba(out)})
 
-    (tmp_path / "py.json").write_text(json.dumps(v))
+    (tmp_path / "py.json").write_text(json.dumps(v), encoding="utf-8")
     _node("check", tmp_path)
     _node("make", tmp_path)
 
-    js = json.loads((tmp_path / "js.json").read_text())
+    js = json.loads((tmp_path / "js.json").read_text(encoding="utf-8"))
     assert text.decrypt_text(js["text_key"], js["key"]) == js["plain"]
     assert text.decrypt_text(js["text_pass"], "browser passphrase") == js["plain"]
     signer_pub = rsa.load_public_key(js["js_pub"].encode())
