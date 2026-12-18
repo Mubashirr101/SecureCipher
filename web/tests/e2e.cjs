@@ -1,0 +1,249 @@
+// End-to-end test of the built web app in a phone-sized Chromium.
+//   python web/build.py && node web/tests/e2e.cjs [--shots DIR]
+// Serves web/dist on a local port, then drives every feature through the UI.
+"use strict";
+const { chromium, devices } = require("playwright");
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const os = require("os");
+
+const DIST = path.join(__dirname, "..", "dist");
+const shotsIdx = process.argv.indexOf("--shots");
+const SHOTS = shotsIdx > 0 ? process.argv[shotsIdx + 1] : null;
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".png": "image/png" };
+
+function serve() {
+  const srv = http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split("?")[0]);
+    if (p.endsWith("/")) p += "index.html";
+    const f = path.join(DIST, path.normalize(p));
+    if (!f.startsWith(DIST) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" });
+    fs.createReadStream(f).pipe(res);
+  });
+  return new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv)));
+}
+
+let failures = 0;
+const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); if (!cond) failures++; };
+
+(async () => {
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}/`;
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ ...devices["Pixel 7"], acceptDownloads: true, permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const requests = [];
+  page.on("request", (r) => { if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url())) requests.push(r.url()); });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sc-e2e-"));
+  const shot = async (name) => { if (SHOTS) { await page.waitForTimeout(300); fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + ".png") }); } };
+  const status = (sel) => page.locator(sel).textContent();
+  const waitStatus = (sel, re) => page.waitForFunction(([s, r]) => new RegExp(r).test(document.querySelector(s).textContent), [sel, re.source], { timeout: 60000 });
+  const download = async (btn) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click(btn)]); const f = path.join(tmp, d.suggestedFilename()); await d.saveAs(f); return f; };
+
+  await page.goto(base);
+  await page.waitForSelector("#page-home.on");
+  check(await page.title() === "SecureCipher", "app loads");
+  await shot("01-home");
+
+  console.log("Text");
+  await page.click('.nav [data-go="text"]');
+  await page.fill("#textIn", "Meet at the old bridge at 7 — ünïcødé ✓");
+  await page.fill("#textSecret", "correct horse battery");
+  await page.click("#textEnc");
+  await waitStatus("#textStatus", /Encrypted/);
+  const ct = await page.inputValue("#textOut");
+  check(ct.startsWith("SC2:"), "passphrase encryption gives SC2 text");
+  await shot("02-text");
+  await page.click("#textSwap");
+  await page.click("#textDec");
+  await waitStatus("#textStatus", /Decrypted|Wrong/);
+  check(await page.inputValue("#textOut") === "Meet at the old bridge at 7 — ünïcødé ✓", "round trip");
+  await page.fill("#textSecret", "wrong passphrase");
+  await page.click("#textDec");
+  await waitStatus("#textStatus", /Wrong/);
+  check(await page.inputValue("#textOut") === "", "wrong passphrase is rejected");
+  await page.click("#textGen");
+  const key = await page.inputValue("#textSecret");
+  check(key.length === 44, "generated key is 44 characters");
+
+  console.log("RSA");
+  await page.click('#textMethod [data-v="rsa"]');
+  const kp = await page.evaluate(async () => { const k = await SCCore.generateKeypair(2048, ""); return k; });
+  fs.writeFileSync(path.join(tmp, "pub.pem"), kp.publicPem);
+  fs.writeFileSync(path.join(tmp, "priv.pem"), kp.privatePem);
+  for (const [slot, file] of [["#slotPub", "pub.pem"], ["#slotPriv", "priv.pem"]]) {
+    await page.click(`${slot} .load`);
+    const [fc] = await Promise.all([page.waitForEvent("filechooser"), page.click('#dlgBtns button[value="file"]')]);
+    await fc.setFiles(path.join(tmp, file));
+    await page.waitForFunction((s) => document.querySelector(s + " .keyname").textContent.includes("RSA"), slot);
+  }
+  check(true, "keys load from files");
+  await page.fill("#textIn", "rsa secret");
+  await page.click("#textEnc");
+  await waitStatus("#textStatus", /Encrypted/);
+  check((await page.inputValue("#textOut")).includes("BEGIN SECURECIPHER MESSAGE"), "RSA armored output");
+  await page.click("#textSwap");
+  await page.click("#textDec");
+  await waitStatus("#textStatus", /Decrypted|not/);
+  check(await page.inputValue("#textOut") === "rsa secret" && /verified/.test(await status("#textStatus")), "RSA decrypt with verified signature");
+  await shot("03-rsa");
+
+  console.log("Files");
+  await page.click('.nav [data-go="files"]');
+  const plain = Buffer.alloc(2.5 * 1024 * 1024);
+  for (let i = 0; i < plain.length; i++) plain[i] = (i * 7919) & 255;
+  fs.writeFileSync(path.join(tmp, "photo.bin"), plain);
+  await page.setInputFiles("#fileInput", path.join(tmp, "photo.bin"));
+  await page.fill("#fileSecret", "file passphrase 1");
+  await page.click("#fileEnc");
+  await waitStatus("#fileStatus", /Encrypted|rror/);
+  const encFile = await download("#fileSave");
+  check(path.basename(encFile) === "photo.bin.encrypted", "encrypted file name");
+  await shot("04-files");
+  await page.setInputFiles("#fileInput", encFile);
+  await page.click("#fileDec");
+  await waitStatus("#fileStatus", /Decrypted|rror|Wrong/);
+  const decFile = await download("#fileSave");
+  check(Buffer.compare(fs.readFileSync(decFile), plain) === 0, "file round trip (multi-chunk)");
+
+  console.log("Steganography");
+  await page.click('.nav [data-go="stego"]');
+  // a cover image with real detail (and some transparency, which must not break extraction)
+  const cover = await page.evaluate(async () => {
+    const c = document.createElement("canvas"); c.width = 320; c.height = 200;
+    const x = c.getContext("2d"); const g = x.createLinearGradient(0, 0, 320, 200);
+    g.addColorStop(0, "#04293A"); g.addColorStop(1, "#ECB365"); x.fillStyle = g; x.fillRect(0, 0, 320, 200);
+    x.clearRect(0, 0, 40, 40);
+    const b = await new Promise((r) => c.toBlob(r, "image/png"));
+    return Array.from(new Uint8Array(await b.arrayBuffer()));
+  });
+  fs.writeFileSync(path.join(tmp, "cover.png"), Buffer.from(cover));
+  await page.setInputFiles("#coverPick input", path.join(tmp, "cover.png"));
+  await page.waitForFunction(() => /holds/.test(document.querySelector("#coverPick .imgmeta").textContent));
+  await page.fill("#stegoMsg", "hidden in plain sight ✓");
+  await page.fill("#stegoPw", "stego pass 1");
+  await page.click("#stegoHide");
+  await page.waitForSelector("#stegoResult:not(.hidden)", { timeout: 60000 });
+  const stegoFile = await download("#stegoSave");
+  await shot("05-stego");
+  await page.click('#stegoMode [data-v="reveal"]');
+  await page.setInputFiles("#secretPick input", stegoFile);
+  await page.waitForFunction(() => /holds/.test(document.querySelector("#secretPick .imgmeta").textContent));
+  await page.click("#stegoReveal");
+  await waitStatus("#revealStatus", /password|found/i);
+  check(/password/i.test(await status("#revealStatus")), "asks for password");
+  await page.fill("#revealPw", "stego pass 1");
+  await page.click("#stegoReveal");
+  await waitStatus("#revealStatus", /found|Wrong/);
+  check(await page.inputValue("#revealOut") === "hidden in plain sight ✓", "hidden message recovered");
+
+  console.log("Vault");
+  await page.click('.nav [data-go="vault"]');
+  await page.click('#authMode [data-v="create"]');
+  await page.fill("#cUser", "Mubashir");
+  await page.fill("#cPw", "short");
+  await page.click("#createBtn");
+  check(/at least 10/.test(await status("#createMsg")), "short master password rejected");
+  await page.fill("#cPw", "a long master password");
+  await page.fill("#cPw2", "a long master password");
+  await shot("06-vault-create");
+  await page.click("#createBtn");
+  await page.waitForSelector("#vaultView:not(.hidden)", { timeout: 60000 });
+  check(true, "vault created and unlocked");
+  await page.click("#newEntry");
+  await page.fill("#eSite", "github.com");
+  await page.fill("#eUser", "mubashir");
+  await page.click("#eGen");
+  const pw = await page.inputValue("#ePw");
+  check(pw.length === 20, "generated a 20 character password");
+  await page.fill("#eNotes", "2FA codes in the drawer");
+  await page.click("#eSave");
+  await page.waitForFunction(() => document.querySelectorAll("#entryList li").length === 1);
+  await shot("07-vault-entry");
+  await page.click("#entryBack");
+  await page.click("#newEntry");
+  await page.fill("#eSite", "bank");
+  await page.fill("#ePw", "p");
+  await page.click("#eSave");
+  await page.waitForFunction(() => document.querySelectorAll("#entryList li").length === 2);
+  await page.click("#entryBack");
+  await shot("08-vault-list");
+  await page.click("#vaultMenuBtn");
+  const backup = await download('#vaultMenu [data-act="export"]');
+  await page.click('#dlgBtns button');
+  const bj = JSON.parse(fs.readFileSync(backup, "utf8"));
+  check(bj.format === "securecipher-vault-backup" && bj.entries.length === 2 && !fs.readFileSync(backup, "utf8").includes(pw), "backup is encrypted JSON");
+
+  await page.click("#lockBtn");
+  await page.waitForSelector("#vaultAuth:not(.hidden)");
+  await page.click('#authMode [data-v="unlock"]');
+  await page.fill("#uUser", "mubashir");
+  await page.fill("#uPw", "wrong master password");
+  await page.click("#unlockBtn");
+  await waitStatus("#unlockMsg", /Wrong/);
+  check(true, "wrong master password rejected");
+  await page.fill("#uPw", "a long master password");
+  await page.click("#unlockBtn");
+  await page.waitForSelector("#vaultView:not(.hidden)", { timeout: 60000 });
+  await page.locator("#entryList li", { hasText: "github.com" }).click();
+  check(await page.inputValue("#ePw") === pw && await page.inputValue("#eNotes") === "2FA codes in the drawer", "entry survives lock/unlock");
+
+  // delete the vault, then restore it from the backup
+  await page.click("#entryBack");
+  await page.click("#vaultMenuBtn");
+  await page.click('#vaultMenu [data-act="delete"]');
+  await page.click('#dlgBtns button[value="true"]');
+  await page.fill("#dlgPw", "a long master password");
+  await page.click('#dlgBtns button[value="submit"]');
+  await page.waitForSelector("#vaultAuth:not(.hidden)", { timeout: 60000 });
+  await page.click('#dlgBtns button');
+  check(await page.evaluate(async () => !(await SCApp.DB.userByName("mubashir"))), "vault deleted");
+  const [fc] = await Promise.all([page.waitForEvent("filechooser"), page.click("#restoreBtn")]);
+  await fc.setFiles(backup);
+  await page.fill("#dlgPw", "a long master password");
+  await page.click('#dlgBtns button[value="submit"]');
+  await page.waitForFunction(() => /restored/i.test(document.querySelector("#dlgTitle").textContent), null, { timeout: 60000 });
+  await page.click('#dlgBtns button');
+  await page.fill("#uPw", "a long master password");
+  await page.click("#unlockBtn");
+  await page.waitForSelector("#vaultView:not(.hidden)", { timeout: 60000 });
+  check(await page.locator("#entryList li").count() === 2, "restored vault has both entries");
+
+  console.log("Settings & theme");
+  await page.click('#settingsBtn');
+  await page.click('#themeSeg [data-v="light"]');
+  check(await page.evaluate(() => document.documentElement.dataset.theme) === "light", "light theme");
+  await shot("09-settings-light");
+  await page.click('.nav [data-go="vault"]');
+  await shot("10-vault-light");
+  await page.click('#settingsBtn');
+  await page.click('#themeSeg [data-v="dark"]');
+
+  // the portable single file works from disk too
+  const filePage = await ctx.newPage();
+  const fileErrors = [];
+  filePage.on("pageerror", (e) => fileErrors.push(String(e)));
+  filePage.on("console", (m) => { if (m.type() === "error") fileErrors.push(m.text()); });
+  await filePage.goto("file://" + path.join(DIST, "SecureCipher.html"));
+  await filePage.waitForSelector("#page-home.on");
+  const ok = await filePage.evaluate(async () => SCCore.decryptText(await SCCore.encryptText("x", "8 chars ok"), "8 chars ok"));
+  check(ok === "x" && fileErrors.length === 0, "SecureCipher.html works from file:// " + fileErrors.join(" | "));
+
+  // desktop size
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.click('[data-go="home"]');
+  await shot("11-desktop-home");
+
+  check(errors.length === 0, "no console errors or CSP violations " + errors.join(" | "));
+  check(requests.length === 0, "no requests to other hosts " + requests.join(" "));
+  await browser.close();
+  srv.close();
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
+  process.exit(failures ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

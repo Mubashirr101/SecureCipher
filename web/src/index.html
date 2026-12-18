@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#03202D">
+<meta name="description" content="SecureCipher: encrypt text and files, hide messages in images and keep passwords in an encrypted vault. Works offline; nothing leaves your device.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SecureCipher">
+<title>SecureCipher</title>
+<link rel="icon" href="__ICON_DATA__">
+<link rel="apple-touch-icon" href="__ICON_DATA__">
+<style>/*@inline styles.css*/</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span>SecureCipher</span></div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" data-go="settings"><svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+  </header>
+
+  <nav class="nav" aria-label="Sections">
+    <div class="nav-brand"><span class="logo" aria-hidden="true"></span><span>SecureCipher</span></div>
+    <button data-go="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button data-go="text"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Text</span></button>
+    <button data-go="files"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Files</span></button>
+    <button data-go="stego"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Image</span></button>
+    <button data-go="vault"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M15 8l2 2"/></svg><span>Vault</span></button>
+    <button data-go="settings" class="nav-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></button>
+    <div class="nav-version" id="navVersion"></div>
+  </nav>
+
+  <main id="main">
+    <!-- ================================================================ HOME -->
+    <section class="page" id="page-home">
+      <div class="hero">
+        <span class="logo big" aria-hidden="true"></span>
+        <div>
+          <h1>Welcome to SecureCipher</h1>
+          <p class="muted">Strong, friendly encryption for messages, files and passwords. Everything happens on this device: it works offline and nothing is ever uploaded.</p>
+        </div>
+      </div>
+      <div class="install card hidden" id="installCard">
+        <div><b>Install SecureCipher</b><p class="muted small" id="installText">Add it to your home screen to use it like an app, even offline.</p></div>
+        <button class="btn primary" id="installBtn">Install</button>
+      </div>
+      <div class="grid2">
+        <button class="feature" data-go="text"><b>Text encryption</b><span>AES-256 with a passphrase, or RSA public keys with signatures.</span></button>
+        <button class="feature" data-go="files"><b>File encryption</b><span>Lock photos and documents. Tampering or a wrong key is always detected.</span></button>
+        <button class="feature" data-go="stego"><b>Steganography</b><span>Hide a message inside an ordinary picture, optionally with a password.</span></button>
+        <button class="feature" data-go="vault"><b>Password vault</b><span>All your logins behind one master password, with auto-lock.</span></button>
+      </div>
+      <h3>Good habits</h3>
+      <ul class="tips muted">
+        <li>Share keys and passphrases through a different channel than the encrypted data.</li>
+        <li>A passphrase of several random words is both strong and memorable.</li>
+        <li>Files and messages made here open in the SecureCipher desktop app, and the other way round.</li>
+      </ul>
+    </section>
+
+    <!-- ================================================================ TEXT -->
+    <section class="page" id="page-text">
+      <h2>Text encryption</h2>
+      <p class="muted sub">Encrypt a message so only someone with the key can read it.</p>
+      <div class="card">
+        <div class="seg" id="textMethod" role="tablist">
+          <button class="on" data-v="aes">AES-256</button><button data-v="rsa">RSA</button><button data-v="vig">Vigenère</button>
+        </div>
+        <div data-method="aes">
+          <label class="lbl" for="textSecret">Key or passphrase</label>
+          <div class="row"><div class="secret"><input id="textSecret" type="password" autocomplete="off" spellcheck="false" class="mono" placeholder="Passphrase or generated key"><button class="eye" aria-label="Show"></button></div><button class="btn" id="textGen">Generate</button></div>
+          <p class="hint">Use 8+ characters, or generate a random key and share it securely. Anyone with it can read the message.</p>
+        </div>
+        <div data-method="rsa" class="hidden">
+          <div class="keyslot" id="slotPub"><div><span class="lbl">Public key</span><span class="keyname">Not loaded</span></div><div class="row tight"><button class="btn ghost clear hidden">Clear</button><button class="btn load">Load…</button></div></div>
+          <p class="hint">Encrypting: the recipient's public key. Decrypting: optional, the sender's key to verify the signature.</p>
+          <div class="keyslot" id="slotPriv"><div><span class="lbl">Private key</span><span class="keyname">Not loaded</span></div><div class="row tight"><button class="btn ghost clear hidden">Clear</button><button class="btn load">Load…</button></div></div>
+          <p class="hint">Decrypting: your private key. Encrypting: optional, signs the message as you.</p>
+          <button class="btn" id="genPair">Generate key pair…</button>
+        </div>
+        <div data-method="vig" class="hidden">
+          <label class="lbl" for="vigKey">Keyword</label>
+          <input id="vigKey" type="text" autocomplete="off" placeholder="Letters only, e.g. LEMON">
+          <p class="warn">⚠ The Vigenère cipher is a historical cipher for learning and puzzles. It can be broken by hand: never use it for real secrets.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><b>Input</b><span><button class="btn ghost" id="textPaste">Paste</button><button class="btn ghost" id="textClear">Clear</button></span></div>
+        <textarea id="textIn" rows="6" placeholder="Type or paste the text to encrypt or decrypt…"></textarea>
+        <div class="row"><button class="btn primary grow" id="textEnc">Encrypt</button><button class="btn grow" id="textDec">Decrypt</button></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><b>Result</b><span><button class="btn ghost" id="textSwap">Use as input</button><button class="btn ghost" id="textShare">Share</button><button class="btn ghost" id="textCopy">Copy</button></span></div>
+        <textarea id="textOut" rows="6" readonly class="mono" placeholder="The result appears here."></textarea>
+        <div class="progress hidden" id="textProg"><div></div></div>
+        <p class="status" id="textStatus"></p>
+      </div>
+    </section>
+
+    <!-- ================================================================ FILES -->
+    <section class="page" id="page-files">
+      <h2>File encryption</h2>
+      <p class="muted sub">Lock photos, documents or archives with a key or passphrase.</p>
+      <div class="card">
+        <b>1. Choose a file</b>
+        <label class="drop" id="drop">
+          <input type="file" id="fileInput" hidden>
+          <span class="drop-title" id="fileName">Tap to choose a file</span>
+          <span class="muted small" id="fileMeta">or drop it here</span>
+        </label>
+      </div>
+      <div class="card">
+        <b>2. Key or passphrase</b>
+        <div class="row"><div class="secret"><input id="fileSecret" type="password" autocomplete="off" spellcheck="false" class="mono" placeholder="Passphrase or generated key"><button class="eye" aria-label="Show"></button></div><button class="btn" id="fileGen">Generate</button></div>
+        <p class="hint">You need exactly the same key or passphrase to decrypt. If you lose it, the file cannot be recovered.</p>
+      </div>
+      <div class="card">
+        <b>3. Run</b>
+        <div class="row"><button class="btn primary grow" id="fileEnc">Encrypt file</button><button class="btn grow" id="fileDec">Decrypt file</button></div>
+        <div class="progress hidden" id="fileProg"><div></div></div>
+        <p class="status" id="fileStatus"></p>
+        <div class="row hidden" id="fileResult"><button class="btn primary grow" id="fileSave">Save</button><button class="btn grow" id="fileShare">Share</button></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ STEGO -->
+    <section class="page" id="page-stego">
+      <h2>Steganography</h2>
+      <p class="muted sub">Hide a secret message inside an ordinary-looking picture.</p>
+      <div class="seg wide" id="stegoMode"><button class="on" data-v="hide">Hide a message</button><button data-v="reveal">Reveal a message</button></div>
+      <div class="card" data-stego="hide">
+        <div class="imgpick" id="coverPick"><img alt=""><div><b class="imgname">No image selected</b><span class="muted small imgmeta">Larger images hold longer messages.</span><label class="btn">Choose image…<input type="file" accept="image/*" hidden></label></div></div>
+        <label class="lbl" for="stegoMsg">Message</label>
+        <textarea id="stegoMsg" rows="5" placeholder="Your secret message…"></textarea>
+        <p class="hint" id="stegoCount"></p>
+        <label class="lbl" for="stegoPw">Password</label>
+        <div class="secret"><input id="stegoPw" type="password" autocomplete="off" placeholder="Optional, strongly recommended"><button class="eye" aria-label="Show"></button></div>
+        <p class="hint">Without a password, anyone who suspects the image can extract the message.</p>
+        <button class="btn primary" id="stegoHide">Hide message</button>
+        <div class="progress hidden" id="stegoProg"><div></div></div>
+        <div class="row hidden" id="stegoResult"><button class="btn primary grow" id="stegoSave">Save PNG</button><button class="btn grow" id="stegoShare">Share</button></div>
+        <p class="hint">The result is a PNG. Send it as a file: apps that compress photos (WhatsApp, Facebook…) destroy the hidden message.</p>
+      </div>
+      <div class="card hidden" data-stego="reveal">
+        <div class="imgpick" id="secretPick"><img alt=""><div><b class="imgname">No image selected</b><span class="muted small imgmeta">An image that contains a hidden message.</span><label class="btn">Choose image…<input type="file" accept="image/*" hidden></label></div></div>
+        <label class="lbl" for="revealPw">Password</label>
+        <div class="secret"><input id="revealPw" type="password" autocomplete="off" placeholder="Only if the message has a password"><button class="eye" aria-label="Show"></button></div>
+        <button class="btn primary" id="stegoReveal">Reveal message</button>
+        <div class="progress hidden" id="revealProg"><div></div></div>
+        <p class="status" id="revealStatus"></p>
+        <div class="cardhead"><b>Hidden message</b><button class="btn ghost" id="revealCopy">Copy</button></div>
+        <textarea id="revealOut" rows="5" readonly placeholder="The hidden message appears here."></textarea>
+      </div>
+    </section>
+
+    <!-- ================================================================ VAULT -->
+    <section class="page" id="page-vault">
+      <h2>Password vault</h2>
+      <p class="muted sub">Your passwords, encrypted on this device with a key derived from your master password.</p>
+      <div id="vaultAuth" class="card narrow">
+        <div class="seg" id="authMode"><button class="on" data-v="unlock">Unlock</button><button data-v="create">Create a vault</button></div>
+        <form id="unlockForm" autocomplete="off">
+          <label class="lbl" for="uUser">Username</label><input id="uUser" autocapitalize="none" autocomplete="username">
+          <label class="lbl" for="uPw">Master password</label>
+          <div class="secret"><input id="uPw" type="password" autocomplete="current-password"><button class="eye" type="button" aria-label="Show"></button></div>
+          <p class="status" id="unlockMsg"></p>
+          <button class="btn primary" type="submit" id="unlockBtn">Unlock</button>
+        </form>
+        <form id="createForm" class="hidden" autocomplete="off">
+          <label class="lbl" for="cUser">Username</label><input id="cUser" autocapitalize="none" autocomplete="username">
+          <label class="lbl" for="cPw">Master password</label>
+          <div class="secret"><input id="cPw" type="password" autocomplete="new-password"><button class="eye" type="button" aria-label="Show"></button></div>
+          <div class="meter" id="cMeter"><i></i><i></i><i></i><i></i><span></span></div>
+          <label class="lbl" for="cPw2">Confirm master password</label>
+          <div class="secret"><input id="cPw2" type="password" autocomplete="new-password"><button class="eye" type="button" aria-label="Show"></button></div>
+          <p class="warn">⚠ There is no password reset. If you forget the master password, the passwords inside are lost.</p>
+          <p class="status" id="createMsg"></p>
+          <button class="btn primary" type="submit" id="createBtn">Create vault</button>
+        </form>
+        <div class="progress hidden" id="authProg"><div></div></div>
+        <div class="divider"></div>
+        <button class="btn ghost" id="restoreBtn">Restore a vault from a backup file…</button>
+      </div>
+
+      <div id="vaultView" class="hidden">
+        <div class="vaulthead">
+          <b id="vaultWho"></b>
+          <span class="row tight"><button class="btn ghost" id="vaultMenuBtn">More ▾</button><button class="btn" id="lockBtn">Lock</button></span>
+        </div>
+        <div class="menu hidden" id="vaultMenu">
+          <button data-act="export">Export encrypted backup</button>
+          <button data-act="import">Import entries from a backup…</button>
+          <button data-act="master">Change master password…</button>
+          <button data-act="delete" class="danger">Delete this vault…</button>
+        </div>
+        <div class="vaultgrid">
+          <div class="card list-card">
+            <div class="row"><input id="vaultSearch" type="search" placeholder="Search…"><button class="btn primary" id="newEntry">+ New</button></div>
+            <ul id="entryList" class="entries"></ul>
+            <p class="hint" id="entryCount"></p>
+          </div>
+          <div class="card detail hidden" id="entryDetail">
+            <div class="cardhead"><button class="btn ghost back" id="entryBack">‹ Back</button><b id="entryTitle"></b><span class="hint" id="entryUpdated"></span></div>
+            <label class="lbl" for="eSite">Website / app</label><input id="eSite" autocapitalize="none" placeholder="e.g. github.com">
+            <label class="lbl" for="eUser">Username</label>
+            <div class="row"><input id="eUser" autocapitalize="none" placeholder="Username or email"><button class="btn ghost" id="eUserCopy">Copy</button></div>
+            <label class="lbl" for="ePw">Password</label>
+            <div class="row"><div class="secret"><input id="ePw" type="password" autocomplete="off" spellcheck="false"><button class="eye" type="button" aria-label="Show"></button></div><button class="btn ghost" id="ePwCopy">Copy</button></div>
+            <div class="row"><div class="meter grow" id="eMeter"><i></i><i></i><i></i><i></i><span></span></div><button class="btn ghost" id="eGen">Generate</button></div>
+            <label class="lbl" for="eNotes">Notes</label><textarea id="eNotes" rows="3" placeholder="Notes (also encrypted)"></textarea>
+            <div class="row"><button class="btn primary" id="eSave">Save</button><span class="grow"></span><button class="btn danger" id="eDelete">Delete</button></div>
+          </div>
+          <div class="card empty" id="entryEmpty"><p class="muted">Select an entry, or tap + New to add one.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ SETTINGS -->
+    <section class="page" id="page-settings">
+      <h2>Settings</h2>
+      <div class="card">
+        <b>Appearance</b>
+        <div class="seg" id="themeSeg"><button data-v="dark">Dark</button><button data-v="light">Light</button></div>
+      </div>
+      <div class="card">
+        <b>Security</b>
+        <label class="lbl" for="lockMin">Lock the vault after inactivity</label>
+        <select id="lockMin"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option><option value="0">Never</option></select>
+        <label class="lbl" for="clipSec">Clear copied passwords from the clipboard after</label>
+        <select id="clipSec"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="0">Never</option></select>
+        <p class="hint" id="storageNote"></p>
+      </div>
+      <div class="card" id="portableCard">
+        <b>Use it anywhere</b>
+        <p class="muted small">SecureCipher is a single file. Save it to your phone, a USB stick or cloud drive and open it in any browser, even with no internet at all.</p>
+        <button class="btn" id="downloadSelf">Download SecureCipher.html</button>
+      </div>
+      <div class="card">
+        <b id="aboutTitle">About SecureCipher</b>
+        <p class="muted">Hey there! 👋 I'm <b>Mubashir Shaikh</b>, the developer behind SecureCipher. I wanted a tool that puts privacy first and makes strong encryption, steganography and a password manager easy for everyone.<br><br>Happy encrypting! 🔒</p>
+        <p class="hint">GPL-3.0 licensed. Uses scrypt-js (MIT). This app makes no network connections: its security policy forbids them.</p>
+        <div class="row wrap">
+          <a class="btn" href="https://github.com/Mubashirr101/securecipher" target="_blank" rel="noopener">Source code</a>
+          <a class="btn" href="https://github.com/Mubashirr101/securecipher/releases/latest" target="_blank" rel="noopener">Desktop app</a>
+          <a class="btn ghost" href="https://twitter.com/skmubashirrr" target="_blank" rel="noopener">Twitter</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h3 id="dlgTitle"></h3><div id="dlgBody"></div><div class="row end" id="dlgBtns"></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>/*@inline vendor/scrypt.js*/</script>
+<script>/*@inline core.js*/</script>
+<script>/*@inline app.js*/</script>
+</body>
+</html>

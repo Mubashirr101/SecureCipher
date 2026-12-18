@@ -27,3 +27,4 @@ dist/
 Thumbs.db
 desktop.ini
 packaging/version_info.txt
+web/dist/
