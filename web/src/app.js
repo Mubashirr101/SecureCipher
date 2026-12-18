@@ -6,11 +6,38 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const VERSION = "__VERSION__";
   const isHttp = /^https?:$/.test(location.protocol);
-  const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const isNative = !!window.SCAndroid;
 
   // ================================================================ platform hooks
-  // The Android wrapper replaces these (see android/), the web uses downloads and the share sheet.
-  const Platform = window.SCPlatform || {
+  // In the Android app (android/) files and the clipboard go through the native bridge;
+  // on the web they use downloads, the share sheet and the clipboard API.
+  function androidPlatform(N) {
+    const pending = {};
+    window.__scNative = (id, status) => { const cb = pending[id]; if (cb) { delete pending[id]; cb(status); } };
+    async function send(blob, name, mode) {
+      const id = N.begin(name, blob.type || "application/octet-stream");
+      if (!id) throw new Error("Couldn't prepare the file");
+      const CHUNK = 768 * 1024;
+      for (let o = 0; o < blob.size; o += CHUNK) {
+        const part = new Uint8Array(await blob.slice(o, o + CHUNK).arrayBuffer());
+        if (!N.append(id, SC.b64encode(part))) throw new Error("Couldn't write the file (is the phone's storage full?)");
+      }
+      const status = await new Promise((res) => { pending[id] = res; N.finish(id, mode); });
+      if (status === "error") throw new Error("Couldn't save the file");
+      return status === "ok";
+    }
+    const guard = (p) => p.catch((e) => { toast(e.message); return false; });
+    return {
+      saveFile: (b, n) => guard(send(b, n, "save").then((ok) => { if (ok) toast("Saved"); return ok; })),
+      canShareFiles: () => true,
+      shareFile: (b, n) => guard(send(b, n, "share")),
+      canShareText: () => true,
+      shareText: async (t) => N.shareText(t),
+      copy: async (t) => N.copy(t),
+      paste: async () => N.paste(),
+    };
+  }
+  const Platform = isNative ? androidPlatform(window.SCAndroid) : {
     async saveFile(blob, name) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -891,5 +918,15 @@
   }
 
   go(location.hash.slice(1) || "home");
-  window.SCApp = { Vault, DB, go, settings, Platform };
+  // Android back button: close what's open, then go home; false lets the app close.
+  function back() {
+    if (dlg.open) { dlg.dispatchEvent(new Event("cancel")); return true; }
+    if (!$("#vaultMenu").classList.contains("hidden")) { $("#vaultMenu").classList.add("hidden"); return true; }
+    const cur = ($(".page.on") || {}).id;
+    if (cur === "page-vault" && $(".vaultgrid").classList.contains("editing")) { $("#entryBack").click(); return true; }
+    if (cur && cur !== "page-home") { go("home"); return true; }
+    return false;
+  }
+
+  window.SCApp = { Vault, DB, go, settings, Platform, back };
 })();

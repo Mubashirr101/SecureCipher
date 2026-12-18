@@ -234,6 +234,34 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
   const ok = await filePage.evaluate(async () => SCCore.decryptText(await SCCore.encryptText("x", "8 chars ok"), "8 chars ok"));
   check(ok === "x" && fileErrors.length === 0, "SecureCipher.html works from file:// " + fileErrors.join(" | "));
 
+  // the Android app's native bridge, faked: chunks must reassemble exactly, back() must unwind
+  const nPage = await ctx.newPage();
+  await nPage.addInitScript(() => {
+    const store = {};
+    window.__saved = {};
+    window.SCAndroid = {
+      begin: (name, mime) => { const id = "f" + (Object.keys(store).length + 1); store[id] = { name, mime, parts: [] }; return id; },
+      append: (id, b64) => { store[id].parts.push(b64); return true; },
+      finish: (id, mode) => { const f = store[id]; window.__saved[f.name] = { mode, mime: f.mime, parts: f.parts }; setTimeout(() => window.__scNative(id, "ok")); },
+      shareText: () => {}, copy: (t) => { window.__clip = t; }, paste: () => "pasted",
+    };
+  });
+  await nPage.goto(base + "#text");
+  const nOk = await nPage.evaluate(async () => {
+    const big = new Uint8Array(2 * 1024 * 1024 + 123).map((_, i) => (i * 31) & 255);
+    const ok = await SCApp.Platform.saveFile(new Blob([big], { type: "application/octet-stream" }), "x.bin");
+    const f = window.__saved["x.bin"];
+    const joined = f.parts.map((p) => SCCore.b64decode(p));
+    const total = joined.reduce((n, p) => n + p.length, 0);
+    const all = new Uint8Array(total); let o = 0; for (const p of joined) { all.set(p, o); o += p.length; }
+    return ok && f.parts.length > 1 && SCCore.equal(all, big);
+  });
+  check(nOk, "native bridge: chunked file save reassembles exactly");
+  check(await nPage.evaluate(() => SCApp.back()) === true && await nPage.evaluate(() => location.hash) === "#home", "back() returns to home");
+  check(await nPage.evaluate(() => SCApp.back()) === false, "back() on home lets Android close the app");
+  check(await nPage.evaluate(() => getComputedStyle(document.querySelector("#portableCard")).display) === "none", "no 'download' card inside the app");
+  await nPage.close();
+
   // desktop size
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.click('[data-go="home"]');

@@ -1,0 +1,52 @@
+plugins { id "com.android.application" }
+
+// Version comes from the desktop package so all builds stay in step.
+def pyVersion = (new File(rootDir, "../securecipher/__init__.py").text =~ /__version__\s*=\s*"([^"]+)"/)[0][1]
+
+android {
+    namespace "io.github.mubashirr101.securecipher"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "io.github.mubashirr101.securecipher"
+        minSdk 26
+        targetSdk 35
+        versionName pyVersion
+        versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv("SC_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("SC_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SC_KEY_ALIAS")
+                keyPassword System.getenv("SC_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // The web app is built by web/build.py and copied in by CI (see .github/workflows/build.yml).
+    sourceSets.main.assets.srcDirs = ["build/webapp"]
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+    implementation "androidx.activity:activity:1.9.3"
+    implementation "androidx.core:core:1.13.1"
+}

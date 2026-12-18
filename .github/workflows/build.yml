@@ -81,3 +81,114 @@ jobs:
             gh release create "$tag" dist/SecureCipher.exe dist/SecureCipher.exe.sha256 \
               --title "SecureCipher ${tag#v}" --notes-file packaging/RELEASE_NOTES.md
           fi
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the web app
+        run: python web/build.py
+      - name: Browser tests (phone emulation)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node web/tests/e2e.cjs --shots web-shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SecureCipher-web
+          path: web/dist
+          include-hidden-files: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-screenshots
+          path: web-shots
+      - name: Publish to GitHub Pages (gh-pages branch)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/v2'
+        run: |
+          cd web/dist
+          git init -q -b gh-pages
+          git config user.name "Mubashir Shaikh"
+          git config user.email "zerex68@gmail.com"
+          git add -A
+          git commit -q -m "Web app built from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+      - name: Attach SecureCipher.html to the release
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" web/dist/SecureCipher.html --clobber
+          else
+            echo "No release for $RELEASE_TAG yet; the release event will attach the file."
+          fi
+
+  android:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SecureCipher-web
+          path: android/app/build/webapp
+      - name: Keep only what the app needs
+        run: rm -f android/app/build/webapp/sw.js android/app/build/webapp/manifest.webmanifest android/app/build/webapp/SecureCipher.html android/app/build/webapp/.nojekyll && rm -rf android/app/build/webapp/icons
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          ks="$RUNNER_TEMP/release.jks"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$ks"
+            pw="$KEYSTORE_PASSWORD"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_B64 secret: signing with a one-off key. Installing a later build will need an uninstall first."
+            pw="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$ks" -storepass "$pw" -keypass "$pw" -alias securecipher \
+              -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=SecureCipher" -noprompt
+          fi
+          echo "::add-mask::$pw"
+          { echo "SC_KEYSTORE=$ks"; echo "SC_KEYSTORE_PASSWORD=$pw"; echo "SC_KEY_PASSWORD=$pw"; echo "SC_KEY_ALIAS=securecipher"; } >> "$GITHUB_ENV"
+      - name: Build the APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle -p android --no-daemon assembleRelease
+      - name: Verify and checksum
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs "$apk"
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/aapt2 dump permissions "$apk" | tee perms.txt
+          if grep -q "android.permission.INTERNET" perms.txt; then echo "::error::the APK must not request INTERNET"; exit 1; fi
+          mkdir -p out && cp "$apk" out/SecureCipher.apk
+          (cd out && sha256sum SecureCipher.apk > SecureCipher.apk.sha256 && cat SecureCipher.apk.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SecureCipher-android
+          path: out
+      - name: Attach the APK to the release
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" out/SecureCipher.apk out/SecureCipher.apk.sha256 --clobber
+          else
+            echo "No release for $RELEASE_TAG yet; the release event will attach the file."
+          fi
