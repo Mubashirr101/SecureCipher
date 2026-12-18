@@ -15,8 +15,8 @@ env/
 *.swp
 
 # PyInstaller output
+build/
 dist/
-*.spec
 
 # Runtime secrets and user data (never commit these)
 *.key
