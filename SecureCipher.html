@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VEKSk0E2Un1grMnjN9jHuVP0EugTFKpVGhLUIwr9RJ0=' 'sha256-Jy1RRIpVLDDiZ5C4T1dhA2iG49K2/mMnEktfhFVM004=' 'sha256-0Q6mkFECzl63mjVANoKFnc5km31+H6jEj8SayV64oaI='; style-src 'sha256-+HT9FIEFFg4efrivUpwR0N52mLpvQiUgq+TxjGsPvcQ='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#03202D">
+<meta name="description" content="SecureCipher: encrypt text and files, hide messages in images and keep passwords in an encrypted vault. Works offline; nothing leaves your device.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SecureCipher">
+<title>SecureCipher</title>
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>:root{--shield:url(data:image/png;base64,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);--eye:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIgMTJzMy42LTcgMTAtNyAxMCA3IDEwIDctMy42IDctMTAgN1MyIDEyIDIgMTJaIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMyIvPjwvc3ZnPg==);--eye-off:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEwLjYgNS4xQTEwLjQgMTAuNCAwIDAgMSAxMiA1YzYuNCAwIDEwIDcgMTAgN2ExNyAxNyAwIDAgMS0yLjYgMy40Ii8+PHBhdGggZD0iTTYuNiA2LjZDMy45IDguNCAyIDEyIDIgMTJzMy42IDcgMTAgN2E5LjcgOS43IDAgMCAwIDUuNC0xLjYiLz48cGF0aCBkPSJNOS45IDkuOWEzIDMgMCAwIDAgNC4yIDQuMiIvPjxwYXRoIGQ9Im0yIDIgMjAgMjAiLz48L3N2Zz4=)}:root {
+  --bg: #03202D; --nav: #021821; --surface: #062C3D; --surface2: #0A3A50; --input: #04212E;
+  --border: #16506A; --text: #E9F1F4; --muted: #8DB0BF; --accent: #ECB365; --accent-h: #F3C585;
+  --on-accent: #04293A; --danger: #E8705F; --success: #5CC28C; --warning: #ECB365; --sel: #1D6585;
+  --navtext: #B9D0DA; --navactive: #ECB365;
+  --radius: 12px; --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #F5F2EB; --nav: #04293A; --surface: #FFFFFF; --surface2: #F1EDE4; --input: #FFFFFF;
+  --border: #DCD3C3; --text: #10232C; --muted: #5A6E77; --accent: #064663; --accent-h: #0A5A7E;
+  --on-accent: #FFFFFF; --danger: #C2412F; --success: #1F8A53; --warning: #A86A12; --sel: #CFE3EC;
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.45rem; margin: 4px 0 2px; } h3 { margin: 22px 0 6px; font-size: 1.05rem; }
+.muted { color: var(--muted); } .small, .hint { font-size: .85rem; } .hint { color: var(--muted); margin: 6px 0 0; }
+.sub { margin: 0 0 14px; } .hidden { display: none !important; }
+.warn { color: var(--warning); font-size: .85rem; margin: 8px 0 0; }
+.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; font-size: .9rem; }
+a { color: inherit; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- logo: the shield from the desktop app, as a mask so it takes the accent colour */
+.logo { display: inline-block; width: 26px; height: 26px; background: var(--navactive);
+  -webkit-mask: var(--shield) center / contain no-repeat; mask: var(--shield) center / contain no-repeat; }
+.logo.big { width: 72px; height: 72px; background: var(--accent); flex: none; }
+
+/* ---- layout: bottom tabs on phones, sidebar on wide screens */
+#app { min-height: 100%; }
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+  padding: calc(10px + var(--safe-t)) 16px 10px; background: var(--nav); color: #fff; }
+.brand, .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+.icon-btn { background: none; border: 0; color: var(--navtext); padding: 6px; border-radius: 8px; cursor: pointer; }
+.nav { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; background: var(--nav);
+  padding: 4px 4px calc(4px + var(--safe-b)); border-top: 1px solid rgba(255,255,255,.06); }
+.nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0;
+  color: var(--navtext); font: inherit; font-size: .72rem; padding: 6px 0; border-radius: 10px; cursor: pointer; }
+.nav button.on { color: var(--navactive); background: rgba(236,179,101,.12); }
+.nav-brand, .nav-settings, .nav-version { display: none !important; }
+main { padding: 16px 14px calc(88px + var(--safe-b)); max-width: 1100px; margin: 0 auto; }
+.page { display: none; } .page.on { display: block; animation: fade .15s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page.on { animation: none; } }
+
+@media (min-width: 900px) {
+  .topbar { display: none; }
+  .nav { top: 0; right: auto; width: 220px; flex-direction: column; padding: 22px 0 16px; border: 0; }
+  .nav-brand { display: flex !important; padding: 0 18px 20px; color: #fff; font-size: 1.2rem; }
+  .nav button { flex: none; flex-direction: row; gap: 12px; padding: 11px 18px; font-size: .95rem; border-radius: 0;
+    border-left: 3px solid transparent; }
+  .nav button.on { border-left-color: var(--navactive); font-weight: 700; }
+  .nav-settings { display: flex !important; margin-top: auto; }
+  .nav-version { display: block !important; color: #5F8597; font-size: .75rem; padding: 8px 21px 0; }
+  main { margin-left: 220px; padding: 30px 36px 40px; }
+  .grid2 { grid-template-columns: 1fr 1fr !important; }
+}
+
+/* ---- cards & controls */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+  margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; }
+.card.narrow { max-width: 460px; margin-left: auto; margin-right: auto; }
+.cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.row { display: flex; gap: 8px; align-items: center; } .row.tight { gap: 4px; } .row.wrap { flex-wrap: wrap; }
+.row.end { justify-content: flex-end; } .grow { flex: 1; }
+.divider { height: 1px; background: var(--border); margin: 6px 0; }
+.lbl { display: block; color: var(--muted); font-size: .8rem; font-weight: 600; margin-top: 6px; }
+input, textarea, select { width: 100%; font: inherit; color: var(--text); background: var(--input);
+  border: 1px solid var(--border); border-radius: 9px; padding: 10px 11px; outline: none; }
+textarea { resize: vertical; min-height: 110px; }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+input[readonly], textarea[readonly] { background: var(--surface2); }
+.secret { position: relative; flex: 1; display: flex; }
+.secret input { padding-right: 42px; }
+.eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0;
+  background: none; cursor: pointer; color: var(--muted); border-radius: 8px; }
+.eye::before { content: ""; display: block; width: 20px; height: 20px; margin: auto; background: currentColor;
+  -webkit-mask: var(--eye) center / contain no-repeat; mask: var(--eye) center / contain no-repeat; }
+.eye.shown::before { -webkit-mask-image: var(--eye-off); mask-image: var(--eye-off); }
+.btn { font: inherit; font-weight: 600; font-size: .92rem; color: var(--text); background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px; cursor: pointer; white-space: nowrap;
+  text-decoration: none; text-align: center; display: inline-block; }
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn.primary:hover { background: var(--accent-h); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 7px 9px; }
+.btn.ghost:hover { color: var(--text); border-color: var(--border); }
+.btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+.card > .btn { align-self: flex-start; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; align-self: flex-start; margin-bottom: 4px; }
+.seg.wide { display: flex; margin-bottom: 14px; } .seg.wide button { flex: 1; }
+.seg button { font: inherit; font-weight: 600; font-size: .88rem; border: 0; background: var(--input); color: var(--muted);
+  padding: 9px 14px; cursor: pointer; } .seg button + button { border-left: 1px solid var(--border); }
+.seg button.on { background: var(--accent); color: var(--on-accent); }
+.status { font-size: .88rem; margin: 2px 0 0; min-height: 1.2em; color: var(--muted); }
+.status.ok { color: var(--success); } .status.err { color: var(--danger); } .status.warn { color: var(--warning); }
+.progress { height: 6px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.progress div { height: 100%; width: 0; background: var(--accent); transition: width .1s; }
+
+/* ---- home */
+.hero { display: flex; gap: 16px; align-items: center; margin: 4px 0 16px; }
+.hero p { margin: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.feature { text-align: left; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.feature span { color: var(--muted); font-size: .9rem; } .feature:hover { border-color: var(--accent); }
+.tips { padding-left: 18px; margin: 0; } .tips li { margin: 4px 0; }
+.install { flex-direction: row; align-items: center; justify-content: space-between; }
+.install p { margin: 2px 0 0; }
+
+/* ---- files / stego */
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 130px;
+  border: 2px dashed var(--border); border-radius: var(--radius); background: var(--surface2); cursor: pointer; padding: 14px; text-align: center; }
+.drop.over { border-color: var(--accent); }
+.drop-title { font-weight: 700; word-break: break-all; }
+.imgpick { display: flex; gap: 14px; align-items: center; }
+.imgpick img { width: 84px; height: 84px; object-fit: cover; border-radius: 9px; background: var(--surface2); border: 1px solid var(--border); flex: none; }
+.imgpick img:not([src]) { visibility: visible; }
+.imgpick > div { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+.imgname { word-break: break-all; }
+.keyslot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.keyslot > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+.keyname { color: var(--muted); font-size: .9rem; word-break: break-all; } .keyname.ok { color: var(--success); }
+
+/* ---- vault */
+.meter { display: flex; gap: 4px; align-items: center; } .meter i { flex: 1; height: 5px; border-radius: 3px; background: var(--surface2); }
+.meter span { min-width: 76px; font-size: .8rem; color: var(--muted); text-align: right; }
+.vaulthead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.menu { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin: 0 0 12px auto; max-width: 320px;
+  display: flex; flex-direction: column; overflow: hidden; }
+.menu button { font: inherit; text-align: left; background: none; border: 0; color: var(--text); padding: 12px 14px; cursor: pointer; }
+.menu button + button { border-top: 1px solid var(--border); } .menu button.danger { color: var(--danger); }
+.menu button:hover { background: var(--surface2); }
+.vaultgrid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow: auto; }
+.entries li { padding: 10px 12px; border-radius: 9px; cursor: pointer; display: flex; flex-direction: column; }
+.entries li:hover { background: var(--surface2); } .entries li.on { background: var(--sel); }
+.entries li small { color: var(--muted); }
+.list-card, .detail, .empty { margin: 0; }
+.empty { justify-content: center; align-items: center; min-height: 140px; }
+@media (max-width: 899px) {
+  .vaultgrid.editing .list-card, .vaultgrid .empty { display: none; }
+  .vaultgrid:not(.editing) .detail { display: none !important; }
+}
+@media (min-width: 900px) {
+  .vaultgrid { grid-template-columns: 2fr 3fr; }
+  .back { display: none; }
+  .vaultgrid.editing .empty { display: none; }
+}
+
+/* ---- dialog & toast */
+dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px;
+  padding: 18px; width: min(440px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(0,0,0,.55); }
+dialog h3 { margin: 0 0 8px; } dialog p { margin: 4px 0 10px; }
+#dlgBody { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+#toast { position: fixed; left: 50%; bottom: calc(90px + var(--safe-b)); transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: .9rem;
+  pointer-events: none; transition: .2s; z-index: 20; max-width: calc(100vw - 32px); text-align: center; }
+#toast.show { opacity: 1; transform: translateX(-50%); }
+@media (min-width: 900px) { #toast { bottom: 30px; left: calc(50% + 110px); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span>SecureCipher</span></div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" data-go="settings"><svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+  </header>
+
+  <nav class="nav" aria-label="Sections">
+    <div class="nav-brand"><span class="logo" aria-hidden="true"></span><span>SecureCipher</span></div>
+    <button data-go="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button data-go="text"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Text</span></button>
+    <button data-go="files"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Files</span></button>
+    <button data-go="stego"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>Image</span></button>
+    <button data-go="vault"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M15 8l2 2"/></svg><span>Vault</span></button>
+    <button data-go="settings" class="nav-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></button>
+    <div class="nav-version" id="navVersion"></div>
+  </nav>
+
+  <main id="main">
+    <!-- ================================================================ HOME -->
+    <section class="page" id="page-home">
+      <div class="hero">
+        <span class="logo big" aria-hidden="true"></span>
+        <div>
+          <h1>Welcome to SecureCipher</h1>
+          <p class="muted">Strong, friendly encryption for messages, files and passwords. Everything happens on this device: it works offline and nothing is ever uploaded.</p>
+        </div>
+      </div>
+      <div class="install card hidden" id="installCard">
+        <div><b>Install SecureCipher</b><p class="muted small" id="installText">Add it to your home screen to use it like an app, even offline.</p></div>
+        <button class="btn primary" id="installBtn">Install</button>
+      </div>
+      <div class="grid2">
+        <button class="feature" data-go="text"><b>Text encryption</b><span>AES-256 with a passphrase, or RSA public keys with signatures.</span></button>
+        <button class="feature" data-go="files"><b>File encryption</b><span>Lock photos and documents. Tampering or a wrong key is always detected.</span></button>
+        <button class="feature" data-go="stego"><b>Steganography</b><span>Hide a message inside an ordinary picture, optionally with a password.</span></button>
+        <button class="feature" data-go="vault"><b>Password vault</b><span>All your logins behind one master password, with auto-lock.</span></button>
+      </div>
+      <h3>Good habits</h3>
+      <ul class="tips muted">
+        <li>Share keys and passphrases through a different channel than the encrypted data.</li>
+        <li>A passphrase of several random words is both strong and memorable.</li>
+        <li>Files and messages made here open in the SecureCipher desktop app, and the other way round.</li>
+      </ul>
+    </section>
+
+    <!-- ================================================================ TEXT -->
+    <section class="page" id="page-text">
+      <h2>Text encryption</h2>
+      <p class="muted sub">Encrypt a message so only someone with the key can read it.</p>
+      <div class="card">
+        <div class="seg" id="textMethod" role="tablist">
+          <button class="on" data-v="aes">AES-256</button><button data-v="rsa">RSA</button><button data-v="vig">Vigenère</button>
+        </div>
+        <div data-method="aes">
+          <label class="lbl" for="textSecret">Key or passphrase</label>
+          <div class="row"><div class="secret"><input id="textSecret" type="password" autocomplete="off" spellcheck="false" class="mono" placeholder="Passphrase or generated key"><button class="eye" aria-label="Show"></button></div><button class="btn" id="textGen">Generate</button></div>
+          <p class="hint">Use 8+ characters, or generate a random key and share it securely. Anyone with it can read the message.</p>
+        </div>
+        <div data-method="rsa" class="hidden">
+          <div class="keyslot" id="slotPub"><div><span class="lbl">Public key</span><span class="keyname">Not loaded</span></div><div class="row tight"><button class="btn ghost clear hidden">Clear</button><button class="btn load">Load…</button></div></div>
+          <p class="hint">Encrypting: the recipient's public key. Decrypting: optional, the sender's key to verify the signature.</p>
+          <div class="keyslot" id="slotPriv"><div><span class="lbl">Private key</span><span class="keyname">Not loaded</span></div><div class="row tight"><button class="btn ghost clear hidden">Clear</button><button class="btn load">Load…</button></div></div>
+          <p class="hint">Decrypting: your private key. Encrypting: optional, signs the message as you.</p>
+          <button class="btn" id="genPair">Generate key pair…</button>
+        </div>
+        <div data-method="vig" class="hidden">
+          <label class="lbl" for="vigKey">Keyword</label>
+          <input id="vigKey" type="text" autocomplete="off" placeholder="Letters only, e.g. LEMON">
+          <p class="warn">⚠ The Vigenère cipher is a historical cipher for learning and puzzles. It can be broken by hand: never use it for real secrets.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><b>Input</b><span><button class="btn ghost" id="textPaste">Paste</button><button class="btn ghost" id="textClear">Clear</button></span></div>
+        <textarea id="textIn" rows="6" placeholder="Type or paste the text to encrypt or decrypt…"></textarea>
+        <div class="row"><button class="btn primary grow" id="textEnc">Encrypt</button><button class="btn grow" id="textDec">Decrypt</button></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><b>Result</b><span><button class="btn ghost" id="textSwap">Use as input</button><button class="btn ghost" id="textShare">Share</button><button class="btn ghost" id="textCopy">Copy</button></span></div>
+        <textarea id="textOut" rows="6" readonly class="mono" placeholder="The result appears here."></textarea>
+        <div class="progress hidden" id="textProg"><div></div></div>
+        <p class="status" id="textStatus"></p>
+      </div>
+    </section>
+
+    <!-- ================================================================ FILES -->
+    <section class="page" id="page-files">
+      <h2>File encryption</h2>
+      <p class="muted sub">Lock photos, documents or archives with a key or passphrase.</p>
+      <div class="card">
+        <b>1. Choose a file</b>
+        <label class="drop" id="drop">
+          <input type="file" id="fileInput" hidden>
+          <span class="drop-title" id="fileName">Tap to choose a file</span>
+          <span class="muted small" id="fileMeta">or drop it here</span>
+        </label>
+      </div>
+      <div class="card">
+        <b>2. Key or passphrase</b>
+        <div class="row"><div class="secret"><input id="fileSecret" type="password" autocomplete="off" spellcheck="false" class="mono" placeholder="Passphrase or generated key"><button class="eye" aria-label="Show"></button></div><button class="btn" id="fileGen">Generate</button></div>
+        <p class="hint">You need exactly the same key or passphrase to decrypt. If you lose it, the file cannot be recovered.</p>
+      </div>
+      <div class="card">
+        <b>3. Run</b>
+        <div class="row"><button class="btn primary grow" id="fileEnc">Encrypt file</button><button class="btn grow" id="fileDec">Decrypt file</button></div>
+        <div class="progress hidden" id="fileProg"><div></div></div>
+        <p class="status" id="fileStatus"></p>
+        <div class="row hidden" id="fileResult"><button class="btn primary grow" id="fileSave">Save</button><button class="btn grow" id="fileShare">Share</button></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ STEGO -->
+    <section class="page" id="page-stego">
+      <h2>Steganography</h2>
+      <p class="muted sub">Hide a secret message inside an ordinary-looking picture.</p>
+      <div class="seg wide" id="stegoMode"><button class="on" data-v="hide">Hide a message</button><button data-v="reveal">Reveal a message</button></div>
+      <div class="card" data-stego="hide">
+        <div class="imgpick" id="coverPick"><img alt=""><div><b class="imgname">No image selected</b><span class="muted small imgmeta">Larger images hold longer messages.</span><label class="btn">Choose image…<input type="file" accept="image/*" hidden></label></div></div>
+        <label class="lbl" for="stegoMsg">Message</label>
+        <textarea id="stegoMsg" rows="5" placeholder="Your secret message…"></textarea>
+        <p class="hint" id="stegoCount"></p>
+        <label class="lbl" for="stegoPw">Password</label>
+        <div class="secret"><input id="stegoPw" type="password" autocomplete="off" placeholder="Optional, strongly recommended"><button class="eye" aria-label="Show"></button></div>
+        <p class="hint">Without a password, anyone who suspects the image can extract the message.</p>
+        <button class="btn primary" id="stegoHide">Hide message</button>
+        <div class="progress hidden" id="stegoProg"><div></div></div>
+        <div class="row hidden" id="stegoResult"><button class="btn primary grow" id="stegoSave">Save PNG</button><button class="btn grow" id="stegoShare">Share</button></div>
+        <p class="hint">The result is a PNG. Send it as a file: apps that compress photos (WhatsApp, Facebook…) destroy the hidden message.</p>
+      </div>
+      <div class="card hidden" data-stego="reveal">
+        <div class="imgpick" id="secretPick"><img alt=""><div><b class="imgname">No image selected</b><span class="muted small imgmeta">An image that contains a hidden message.</span><label class="btn">Choose image…<input type="file" accept="image/*" hidden></label></div></div>
+        <label class="lbl" for="revealPw">Password</label>
+        <div class="secret"><input id="revealPw" type="password" autocomplete="off" placeholder="Only if the message has a password"><button class="eye" aria-label="Show"></button></div>
+        <button class="btn primary" id="stegoReveal">Reveal message</button>
+        <div class="progress hidden" id="revealProg"><div></div></div>
+        <p class="status" id="revealStatus"></p>
+        <div class="cardhead"><b>Hidden message</b><button class="btn ghost" id="revealCopy">Copy</button></div>
+        <textarea id="revealOut" rows="5" readonly placeholder="The hidden message appears here."></textarea>
+      </div>
+    </section>
+
+    <!-- ================================================================ VAULT -->
+    <section class="page" id="page-vault">
+      <h2>Password vault</h2>
+      <p class="muted sub">Your passwords, encrypted on this device with a key derived from your master password.</p>
+      <div id="vaultAuth" class="card narrow">
+        <div class="seg" id="authMode"><button class="on" data-v="unlock">Unlock</button><button data-v="create">Create a vault</button></div>
+        <form id="unlockForm" autocomplete="off">
+          <label class="lbl" for="uUser">Username</label><input id="uUser" autocapitalize="none" autocomplete="username">
+          <label class="lbl" for="uPw">Master password</label>
+          <div class="secret"><input id="uPw" type="password" autocomplete="current-password"><button class="eye" type="button" aria-label="Show"></button></div>
+          <p class="status" id="unlockMsg"></p>
+          <button class="btn primary" type="submit" id="unlockBtn">Unlock</button>
+        </form>
+        <form id="createForm" class="hidden" autocomplete="off">
+          <label class="lbl" for="cUser">Username</label><input id="cUser" autocapitalize="none" autocomplete="username">
+          <label class="lbl" for="cPw">Master password</label>
+          <div class="secret"><input id="cPw" type="password" autocomplete="new-password"><button class="eye" type="button" aria-label="Show"></button></div>
+          <div class="meter" id="cMeter"><i></i><i></i><i></i><i></i><span></span></div>
+          <label class="lbl" for="cPw2">Confirm master password</label>
+          <div class="secret"><input id="cPw2" type="password" autocomplete="new-password"><button class="eye" type="button" aria-label="Show"></button></div>
+          <p class="warn">⚠ There is no password reset. If you forget the master password, the passwords inside are lost.</p>
+          <p class="status" id="createMsg"></p>
+          <button class="btn primary" type="submit" id="createBtn">Create vault</button>
+        </form>
+        <div class="progress hidden" id="authProg"><div></div></div>
+        <div class="divider"></div>
+        <button class="btn ghost" id="restoreBtn">Restore a vault from a backup file…</button>
+      </div>
+
+      <div id="vaultView" class="hidden">
+        <div class="vaulthead">
+          <b id="vaultWho"></b>
+          <span class="row tight"><button class="btn ghost" id="vaultMenuBtn">More ▾</button><button class="btn" id="lockBtn">Lock</button></span>
+        </div>
+        <div class="menu hidden" id="vaultMenu">
+          <button data-act="export">Export encrypted backup</button>
+          <button data-act="import">Import entries from a backup…</button>
+          <button data-act="master">Change master password…</button>
+          <button data-act="delete" class="danger">Delete this vault…</button>
+        </div>
+        <div class="vaultgrid">
+          <div class="card list-card">
+            <div class="row"><input id="vaultSearch" type="search" placeholder="Search…"><button class="btn primary" id="newEntry">+ New</button></div>
+            <ul id="entryList" class="entries"></ul>
+            <p class="hint" id="entryCount"></p>
+          </div>
+          <div class="card detail hidden" id="entryDetail">
+            <div class="cardhead"><button class="btn ghost back" id="entryBack">‹ Back</button><b id="entryTitle"></b><span class="hint" id="entryUpdated"></span></div>
+            <label class="lbl" for="eSite">Website / app</label><input id="eSite" autocapitalize="none" placeholder="e.g. github.com">
+            <label class="lbl" for="eUser">Username</label>
+            <div class="row"><input id="eUser" autocapitalize="none" placeholder="Username or email"><button class="btn ghost" id="eUserCopy">Copy</button></div>
+            <label class="lbl" for="ePw">Password</label>
+            <div class="row"><div class="secret"><input id="ePw" type="password" autocomplete="off" spellcheck="false"><button class="eye" type="button" aria-label="Show"></button></div><button class="btn ghost" id="ePwCopy">Copy</button></div>
+            <div class="row"><div class="meter grow" id="eMeter"><i></i><i></i><i></i><i></i><span></span></div><button class="btn ghost" id="eGen">Generate</button></div>
+            <label class="lbl" for="eNotes">Notes</label><textarea id="eNotes" rows="3" placeholder="Notes (also encrypted)"></textarea>
+            <div class="row"><button class="btn primary" id="eSave">Save</button><span class="grow"></span><button class="btn danger" id="eDelete">Delete</button></div>
+          </div>
+          <div class="card empty" id="entryEmpty"><p class="muted">Select an entry, or tap + New to add one.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ SETTINGS -->
+    <section class="page" id="page-settings">
+      <h2>Settings</h2>
+      <div class="card">
+        <b>Appearance</b>
+        <div class="seg" id="themeSeg"><button data-v="dark">Dark</button><button data-v="light">Light</button></div>
+      </div>
+      <div class="card">
+        <b>Security</b>
+        <label class="lbl" for="lockMin">Lock the vault after inactivity</label>
+        <select id="lockMin"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option><option value="0">Never</option></select>
+        <label class="lbl" for="clipSec">Clear copied passwords from the clipboard after</label>
+        <select id="clipSec"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="0">Never</option></select>
+        <p class="hint" id="storageNote"></p>
+      </div>
+      <div class="card" id="portableCard">
+        <b>Use it anywhere</b>
+        <p class="muted small">SecureCipher is a single file. Save it to your phone, a USB stick or cloud drive and open it in any browser, even with no internet at all.</p>
+        <button class="btn" id="downloadSelf">Download SecureCipher.html</button>
+      </div>
+      <div class="card">
+        <b id="aboutTitle">About SecureCipher</b>
+        <p class="muted">Hey there! 👋 I'm <b>Mubashir Shaikh</b>, the developer behind SecureCipher. I wanted a tool that puts privacy first and makes strong encryption, steganography and a password manager easy for everyone.<br><br>Happy encrypting! 🔒</p>
+        <p class="hint">GPL-3.0 licensed. Uses scrypt-js (MIT). This app makes no network connections: its security policy forbids them.</p>
+        <div class="row wrap">
+          <a class="btn" href="https://github.com/Mubashirr101/securecipher" target="_blank" rel="noopener">Source code</a>
+          <a class="btn" href="https://github.com/Mubashirr101/securecipher/releases/latest" target="_blank" rel="noopener">Desktop app</a>
+          <a class="btn ghost" href="https://twitter.com/skmubashirrr" target="_blank" rel="noopener">Twitter</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h3 id="dlgTitle"></h3><div id="dlgBody"></div><div class="row end" id="dlgBtns"></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>"use strict";
+
+(function(root) {
+    const MAX_VALUE = 0x7fffffff;
+
+    // The SHA256 and PBKDF2 implementation are from scrypt-async-js:
+    // See: https://github.com/dchest/scrypt-async-js
+    function SHA256(m) {
+        const K = new Uint32Array([
+           0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b,
+           0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
+           0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7,
+           0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+           0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152,
+           0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
+           0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+           0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+           0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819,
+           0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08,
+           0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f,
+           0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+           0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+       ]);
+
+        let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        const w = new Uint32Array(64);
+
+        function blocks(p) {
+            let off = 0, len = p.length;
+            while (len >= 64) {
+                let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7, u, i, j, t1, t2;
+
+                for (i = 0; i < 16; i++) {
+                    j = off + i*4;
+                    w[i] = ((p[j] & 0xff)<<24) | ((p[j+1] & 0xff)<<16) |
+                    ((p[j+2] & 0xff)<<8) | (p[j+3] & 0xff);
+                }
+
+                for (i = 16; i < 64; i++) {
+                    u = w[i-2];
+                    t1 = ((u>>>17) | (u<<(32-17))) ^ ((u>>>19) | (u<<(32-19))) ^ (u>>>10);
+
+                    u = w[i-15];
+                    t2 = ((u>>>7) | (u<<(32-7))) ^ ((u>>>18) | (u<<(32-18))) ^ (u>>>3);
+
+                    w[i] = (((t1 + w[i-7]) | 0) + ((t2 + w[i-16]) | 0)) | 0;
+                }
+
+                for (i = 0; i < 64; i++) {
+                    t1 = ((((((e>>>6) | (e<<(32-6))) ^ ((e>>>11) | (e<<(32-11))) ^
+                             ((e>>>25) | (e<<(32-25)))) + ((e & f) ^ (~e & g))) | 0) +
+                          ((h + ((K[i] + w[i]) | 0)) | 0)) | 0;
+
+                    t2 = ((((a>>>2) | (a<<(32-2))) ^ ((a>>>13) | (a<<(32-13))) ^
+                           ((a>>>22) | (a<<(32-22)))) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+
+                    h = g;
+                    g = f;
+                    f = e;
+                    e = (d + t1) | 0;
+                    d = c;
+                    c = b;
+                    b = a;
+                    a = (t1 + t2) | 0;
+                }
+
+                h0 = (h0 + a) | 0;
+                h1 = (h1 + b) | 0;
+                h2 = (h2 + c) | 0;
+                h3 = (h3 + d) | 0;
+                h4 = (h4 + e) | 0;
+                h5 = (h5 + f) | 0;
+                h6 = (h6 + g) | 0;
+                h7 = (h7 + h) | 0;
+
+                off += 64;
+                len -= 64;
+            }
+        }
+
+        blocks(m);
+
+        let i, bytesLeft = m.length % 64,
+        bitLenHi = (m.length / 0x20000000) | 0,
+        bitLenLo = m.length << 3,
+        numZeros = (bytesLeft < 56) ? 56 : 120,
+        p = m.slice(m.length - bytesLeft, m.length);
+
+        p.push(0x80);
+        for (i = bytesLeft + 1; i < numZeros; i++) { p.push(0); }
+        p.push((bitLenHi >>> 24) & 0xff);
+        p.push((bitLenHi >>> 16) & 0xff);
+        p.push((bitLenHi >>> 8)  & 0xff);
+        p.push((bitLenHi >>> 0)  & 0xff);
+        p.push((bitLenLo >>> 24) & 0xff);
+        p.push((bitLenLo >>> 16) & 0xff);
+        p.push((bitLenLo >>> 8)  & 0xff);
+        p.push((bitLenLo >>> 0)  & 0xff);
+
+        blocks(p);
+
+        return [
+            (h0 >>> 24) & 0xff, (h0 >>> 16) & 0xff, (h0 >>> 8) & 0xff, (h0 >>> 0) & 0xff,
+            (h1 >>> 24) & 0xff, (h1 >>> 16) & 0xff, (h1 >>> 8) & 0xff, (h1 >>> 0) & 0xff,
+            (h2 >>> 24) & 0xff, (h2 >>> 16) & 0xff, (h2 >>> 8) & 0xff, (h2 >>> 0) & 0xff,
+            (h3 >>> 24) & 0xff, (h3 >>> 16) & 0xff, (h3 >>> 8) & 0xff, (h3 >>> 0) & 0xff,
+            (h4 >>> 24) & 0xff, (h4 >>> 16) & 0xff, (h4 >>> 8) & 0xff, (h4 >>> 0) & 0xff,
+            (h5 >>> 24) & 0xff, (h5 >>> 16) & 0xff, (h5 >>> 8) & 0xff, (h5 >>> 0) & 0xff,
+            (h6 >>> 24) & 0xff, (h6 >>> 16) & 0xff, (h6 >>> 8) & 0xff, (h6 >>> 0) & 0xff,
+            (h7 >>> 24) & 0xff, (h7 >>> 16) & 0xff, (h7 >>> 8) & 0xff, (h7 >>> 0) & 0xff
+        ];
+    }
+
+    function PBKDF2_HMAC_SHA256_OneIter(password, salt, dkLen) {
+        // compress password if it's longer than hash block length
+        password = (password.length <= 64) ? password : SHA256(password);
+
+        const innerLen = 64 + salt.length + 4;
+        const inner = new Array(innerLen);
+        const outerKey = new Array(64);
+
+        let i;
+        let dk = [];
+
+        // inner = (password ^ ipad) || salt || counter
+        for (i = 0; i < 64; i++) { inner[i] = 0x36; }
+        for (i = 0; i < password.length; i++) { inner[i] ^= password[i]; }
+        for (i = 0; i < salt.length; i++) { inner[64 + i] = salt[i]; }
+        for (i = innerLen - 4; i < innerLen; i++) { inner[i] = 0; }
+
+        // outerKey = password ^ opad
+        for (i = 0; i < 64; i++) outerKey[i] = 0x5c;
+        for (i = 0; i < password.length; i++) outerKey[i] ^= password[i];
+
+        // increments counter inside inner
+        function incrementCounter() {
+            for (let i = innerLen - 1; i >= innerLen - 4; i--) {
+                inner[i]++;
+                if (inner[i] <= 0xff) return;
+                inner[i] = 0;
+            }
+        }
+
+        // output blocks = SHA256(outerKey || SHA256(inner)) ...
+        while (dkLen >= 32) {
+            incrementCounter();
+            dk = dk.concat(SHA256(outerKey.concat(SHA256(inner))));
+            dkLen -= 32;
+        }
+        if (dkLen > 0) {
+            incrementCounter();
+            dk = dk.concat(SHA256(outerKey.concat(SHA256(inner))).slice(0, dkLen));
+        }
+
+        return dk;
+    }
+
+    // The following is an adaptation of scryptsy
+    // See: https://www.npmjs.com/package/scryptsy
+    function blockmix_salsa8(BY, Yi, r, x, _X) {
+        let i;
+
+        arraycopy(BY, (2 * r - 1) * 16, _X, 0, 16);
+        for (i = 0; i < 2 * r; i++) {
+            blockxor(BY, i * 16, _X, 16);
+            salsa20_8(_X, x);
+            arraycopy(_X, 0, BY, Yi + (i * 16), 16);
+        }
+
+        for (i = 0; i < r; i++) {
+            arraycopy(BY, Yi + (i * 2) * 16, BY, (i * 16), 16);
+        }
+
+        for (i = 0; i < r; i++) {
+            arraycopy(BY, Yi + (i * 2 + 1) * 16, BY, (i + r) * 16, 16);
+        }
+    }
+
+    function R(a, b) {
+        return (a << b) | (a >>> (32 - b));
+    }
+
+    function salsa20_8(B, x) {
+        arraycopy(B, 0, x, 0, 16);
+
+        for (let i = 8; i > 0; i -= 2) {
+            x[ 4] ^= R(x[ 0] + x[12], 7);
+            x[ 8] ^= R(x[ 4] + x[ 0], 9);
+            x[12] ^= R(x[ 8] + x[ 4], 13);
+            x[ 0] ^= R(x[12] + x[ 8], 18);
+            x[ 9] ^= R(x[ 5] + x[ 1], 7);
+            x[13] ^= R(x[ 9] + x[ 5], 9);
+            x[ 1] ^= R(x[13] + x[ 9], 13);
+            x[ 5] ^= R(x[ 1] + x[13], 18);
+            x[14] ^= R(x[10] + x[ 6], 7);
+            x[ 2] ^= R(x[14] + x[10], 9);
+            x[ 6] ^= R(x[ 2] + x[14], 13);
+            x[10] ^= R(x[ 6] + x[ 2], 18);
+            x[ 3] ^= R(x[15] + x[11], 7);
+            x[ 7] ^= R(x[ 3] + x[15], 9);
+            x[11] ^= R(x[ 7] + x[ 3], 13);
+            x[15] ^= R(x[11] + x[ 7], 18);
+            x[ 1] ^= R(x[ 0] + x[ 3], 7);
+            x[ 2] ^= R(x[ 1] + x[ 0], 9);
+            x[ 3] ^= R(x[ 2] + x[ 1], 13);
+            x[ 0] ^= R(x[ 3] + x[ 2], 18);
+            x[ 6] ^= R(x[ 5] + x[ 4], 7);
+            x[ 7] ^= R(x[ 6] + x[ 5], 9);
+            x[ 4] ^= R(x[ 7] + x[ 6], 13);
+            x[ 5] ^= R(x[ 4] + x[ 7], 18);
+            x[11] ^= R(x[10] + x[ 9], 7);
+            x[ 8] ^= R(x[11] + x[10], 9);
+            x[ 9] ^= R(x[ 8] + x[11], 13);
+            x[10] ^= R(x[ 9] + x[ 8], 18);
+            x[12] ^= R(x[15] + x[14], 7);
+            x[13] ^= R(x[12] + x[15], 9);
+            x[14] ^= R(x[13] + x[12], 13);
+            x[15] ^= R(x[14] + x[13], 18);
+        }
+
+        for (let i = 0; i < 16; ++i) {
+            B[i] += x[i];
+        }
+    }
+
+    // naive approach... going back to loop unrolling may yield additional performance
+    function blockxor(S, Si, D, len) {
+        for (let i = 0; i < len; i++) {
+            D[i] ^= S[Si + i]
+        }
+    }
+
+    function arraycopy(src, srcPos, dest, destPos, length) {
+        while (length--) {
+            dest[destPos++] = src[srcPos++];
+        }
+    }
+
+    function checkBufferish(o) {
+        if (!o || typeof(o.length) !== 'number') { return false; }
+
+        for (let i = 0; i < o.length; i++) {
+            const v = o[i];
+            if (typeof(v) !== 'number' || v % 1 || v < 0 || v >= 256) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    function ensureInteger(value, name) {
+        if (typeof(value) !== "number" || (value % 1)) { throw new Error('invalid ' + name); }
+        return value;
+    }
+
+    // N = Cpu cost, r = Memory cost, p = parallelization cost
+    // callback(error, progress, key)
+    function _scrypt(password, salt, N, r, p, dkLen, callback) {
+
+        N = ensureInteger(N, 'N');
+        r = ensureInteger(r, 'r');
+        p = ensureInteger(p, 'p');
+
+        dkLen = ensureInteger(dkLen, 'dkLen');
+
+        if (N === 0 || (N & (N - 1)) !== 0) { throw new Error('N must be power of 2'); }
+
+        if (N > MAX_VALUE / 128 / r) { throw new Error('N too large'); }
+        if (r > MAX_VALUE / 128 / p) { throw new Error('r too large'); }
+
+        if (!checkBufferish(password)) {
+            throw new Error('password must be an array or buffer');
+        }
+        password = Array.prototype.slice.call(password);
+
+        if (!checkBufferish(salt)) {
+            throw new Error('salt must be an array or buffer');
+        }
+        salt = Array.prototype.slice.call(salt);
+
+        let b = PBKDF2_HMAC_SHA256_OneIter(password, salt, p * 128 * r);
+        const B = new Uint32Array(p * 32 * r)
+        for (let i = 0; i < B.length; i++) {
+            const j = i * 4;
+            B[i] = ((b[j + 3] & 0xff) << 24) |
+                   ((b[j + 2] & 0xff) << 16) |
+                   ((b[j + 1] & 0xff) << 8) |
+                   ((b[j + 0] & 0xff) << 0);
+        }
+
+        const XY = new Uint32Array(64 * r);
+        const V = new Uint32Array(32 * r * N);
+
+        const Yi = 32 * r;
+
+        // scratch space
+        const x = new Uint32Array(16);       // salsa20_8
+        const _X = new Uint32Array(16);      // blockmix_salsa8
+
+        const totalOps = p * N * 2;
+        let currentOp = 0;
+        let lastPercent10 = null;
+
+        // Set this to true to abandon the scrypt on the next step
+        let stop = false;
+
+        // State information
+        let state = 0;
+        let i0 = 0, i1;
+        let Bi;
+
+        // How many blockmix_salsa8 can we do per step?
+        const limit = callback ? parseInt(1000 / r): 0xffffffff;
+
+        // Trick from scrypt-async; if there is a setImmediate shim in place, use it
+        const nextTick = (typeof(setImmediate) !== 'undefined') ? setImmediate : setTimeout;
+
+        // This is really all I changed; making scryptsy a state machine so we occasionally
+        // stop and give other evnts on the evnt loop a chance to run. ~RicMoo
+        const incrementalSMix = function() {
+            if (stop) {
+                return callback(new Error('cancelled'), currentOp / totalOps);
+            }
+
+            let steps;
+
+            switch (state) {
+                case 0:
+                    // for (var i = 0; i < p; i++)...
+                    Bi = i0 * 32 * r;
+
+                    arraycopy(B, Bi, XY, 0, Yi);                       // ROMix - 1
+
+                    state = 1;                                         // Move to ROMix 2
+                    i1 = 0;
+
+                    // Fall through
+
+                case 1:
+
+                    // Run up to 1000 steps of the first inner smix loop
+                    steps = N - i1;
+                    if (steps > limit) { steps = limit; }
+                    for (let i = 0; i < steps; i++) {                  // ROMix - 2
+                        arraycopy(XY, 0, V, (i1 + i) * Yi, Yi)         // ROMix - 3
+                        blockmix_salsa8(XY, Yi, r, x, _X);             // ROMix - 4
+                    }
+
+                    // for (var i = 0; i < N; i++)
+                    i1 += steps;
+                    currentOp += steps;
+
+                    if (callback) {
+                        // Call the callback with the progress (optionally stopping us)
+                        const percent10 = parseInt(1000 * currentOp / totalOps);
+                        if (percent10 !== lastPercent10) {
+                            stop = callback(null, currentOp / totalOps);
+                            if (stop) { break; }
+                            lastPercent10 = percent10;
+                        }
+                    }
+
+                    if (i1 < N) { break; }
+
+                    i1 = 0;                                          // Move to ROMix 6
+                    state = 2;
+
+                    // Fall through
+
+                case 2:
+
+                    // Run up to 1000 steps of the second inner smix loop
+                    steps = N - i1;
+                    if (steps > limit) { steps = limit; }
+                    for (let i = 0; i < steps; i++) {                // ROMix - 6
+                        const offset = (2 * r - 1) * 16;             // ROMix - 7
+                        const j = XY[offset] & (N - 1);
+                        blockxor(V, j * Yi, XY, Yi);                 // ROMix - 8 (inner)
+                        blockmix_salsa8(XY, Yi, r, x, _X);           // ROMix - 9 (outer)
+                    }
+
+                    // for (var i = 0; i < N; i++)...
+                    i1 += steps;
+                    currentOp += steps;
+
+                    // Call the callback with the progress (optionally stopping us)
+                    if (callback) {
+                        const percent10 = parseInt(1000 * currentOp / totalOps);
+                        if (percent10 !== lastPercent10) {
+                            stop = callback(null, currentOp / totalOps);
+                            if (stop) { break; }
+                            lastPercent10 = percent10;
+                        }
+                    }
+
+                    if (i1 < N) { break; }
+
+                    arraycopy(XY, 0, B, Bi, Yi);                     // ROMix - 10
+
+                    // for (var i = 0; i < p; i++)...
+                    i0++;
+                    if (i0 < p) {
+                        state = 0;
+                        break;
+                    }
+
+                    b = [];
+                    for (let i = 0; i < B.length; i++) {
+                        b.push((B[i] >>  0) & 0xff);
+                        b.push((B[i] >>  8) & 0xff);
+                        b.push((B[i] >> 16) & 0xff);
+                        b.push((B[i] >> 24) & 0xff);
+                    }
+
+                    const derivedKey = PBKDF2_HMAC_SHA256_OneIter(password, b, dkLen);
+
+                    // Send the result to the callback
+                    if (callback) { callback(null, 1.0, derivedKey); }
+
+                    // Done; don't break (which would reschedule)
+                    return derivedKey;
+            }
+
+            // Schedule the next steps
+            if (callback) { nextTick(incrementalSMix); }
+        }
+
+        // Run the smix state machine until completion
+        if (!callback) {
+            while (true) {
+                const derivedKey = incrementalSMix();
+                if (derivedKey != undefined) { return derivedKey; }
+            }
+        }
+
+        // Bootstrap the async incremental smix
+        incrementalSMix();
+    }
+
+    const lib = {
+        scrypt: function(password, salt, N, r, p, dkLen, progressCallback) {
+            return new Promise(function(resolve, reject) {
+                let lastProgress = 0;
+                if (progressCallback) { progressCallback(0); }
+                _scrypt(password, salt, N, r, p, dkLen, function(error, progress, key) {
+                    if (error) {
+                        reject(error);
+                    } else if (key) {
+                        if (progressCallback && lastProgress !== 1) {
+                            progressCallback(1);
+                        }
+                        resolve(new Uint8Array(key));
+                    } else if (progressCallback && progress !== lastProgress) {
+                        lastProgress = progress;
+                        return progressCallback(progress);
+                    }
+                });
+            });
+        },
+        syncScrypt: function(password, salt, N, r, p, dkLen) {
+            return new Uint8Array(_scrypt(password, salt, N, r, p, dkLen));
+        }
+    };
+
+    // node.js
+    if (typeof(exports) !== 'undefined') {
+       module.exports = lib;
+
+    // RequireJS/AMD
+    // http://www.requirejs.org/docs/api.html
+    // https://github.com/amdjs/amdjs-api/wiki/AMD
+    } else if (typeof(define) === 'function' && define.amd) {
+        define(lib);
+
+    // Web Browsers
+    } else if (root) {
+
+        // If there was an existing library "scrypt", make sure it is still available
+        if (root.scrypt) {
+            root._scrypt = root.scrypt;
+        }
+
+        root.scrypt = lib;
+    }
+
+})(this);
+</script>
+<script>/*
+ * SecureCipher web core: the same formats as the desktop app (securecipher/core),
+ * implemented with the browser's WebCrypto API plus scrypt-js.
+ * No DOM access here, so it also runs under Node for the compatibility tests.
+ */
+(function (root) {
+  "use strict";
+  const SC = {};
+  const subtle = (root.crypto || globalThis.crypto).subtle;
+  const te = new TextEncoder();
+  const td = new TextDecoder("utf-8", { fatal: true });
+
+  class CryptoError extends Error {}
+  class PasswordRequired extends CryptoError {}
+  SC.CryptoError = CryptoError;
+  SC.PasswordRequired = PasswordRequired;
+
+  // ------------------------------------------------------------------ bytes
+  const concat = (...parts) => {
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  };
+  const random = (n) => (root.crypto || globalThis.crypto).getRandomValues(new Uint8Array(n));
+  const u16 = (n) => new Uint8Array([(n >> 8) & 255, n & 255]);
+  const u32 = (n) => new Uint8Array([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+  const rd16 = (b, o) => (b[o] << 8) | b[o + 1];
+  const rd32 = (b, o) => ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3];
+  const equal = (a, b) => {
+    if (a.length !== b.length) return false;
+    let d = 0;
+    for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
+    return d === 0;
+  };
+
+  function b64encode(bytes, urlsafe = false) {
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    const out = btoa(s);
+    return urlsafe ? out.replace(/\+/g, "-").replace(/\//g, "_") : out;
+  }
+  function b64decode(str, urlsafe = false) {
+    let s = str;
+    if (urlsafe) {
+      if (/[+/]/.test(s)) return null;
+      s = s.replace(/-/g, "+").replace(/_/g, "/");
+    }
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s) || s.length % 4 === 1) return null;
+    while (s.length % 4) s += "=";
+    try {
+      const bin = atob(s);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    } catch (e) { return null; }
+  }
+  Object.assign(SC, { concat, random, b64encode, b64decode, equal });
+
+  // ------------------------------------------------------------------ keys (keys.py)
+  const KEY_BYTES = 32, SALT_BYTES = 16;
+  SC.SCRYPT = { N: 1 << 17, r: 8, p: 1 };
+  SC.MIN_PASSPHRASE_LEN = 8;
+
+  SC.generateKey = () => b64encode(random(KEY_BYTES), true);
+
+  SC.parseRawKey = function (secret) {
+    const s = secret.trim();
+    if (s.length !== 44) return null;
+    for (const urlsafe of [true, false]) {
+      const raw = b64decode(s, urlsafe);
+      if (raw && raw.length === KEY_BYTES) return raw;
+    }
+    return null;
+  };
+
+  SC.deriveKey = async function (passphrase, salt, length = KEY_BYTES, progress) {
+    if (!passphrase) throw new CryptoError("The key or passphrase is empty.");
+    const scrypt = root.scrypt || globalThis.scrypt;
+    const { N, r, p } = SC.SCRYPT;
+    const out = await scrypt.scrypt(te.encode(passphrase), salt, N, r, p, length,
+      progress ? (x) => { progress(x); } : undefined);
+    return new Uint8Array(out);
+  };
+
+  SC.checkNewPassphrase = function (secret) {
+    if (SC.parseRawKey(secret)) return;
+    if (secret.length < SC.MIN_PASSPHRASE_LEN)
+      throw new CryptoError(`Use a passphrase of at least ${SC.MIN_PASSPHRASE_LEN} characters, or tap Generate key.`);
+  };
+
+  // ------------------------------------------------------------------ AES-GCM helpers
+  const gcmKey = (raw) => subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+  async function gcmEncrypt(key, nonce, data, aad) {
+    const k = key instanceof Uint8Array ? await gcmKey(key) : key;
+    return new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv: nonce, additionalData: aad }, k, data));
+  }
+  async function gcmDecrypt(key, nonce, data, aad) {
+    const k = key instanceof Uint8Array ? await gcmKey(key) : key;
+    try {
+      return new Uint8Array(await subtle.decrypt({ name: "AES-GCM", iv: nonce, additionalData: aad }, k, data));
+    } catch (e) { return null; }
+  }
+  SC.seal = async (key, data, aad) => { const n = random(12); return concat(n, await gcmEncrypt(key, n, data, aad)); };
+  SC.open = async (key, blob, aad) => gcmDecrypt(key, blob.subarray(0, 12), blob.subarray(12), aad);
+
+  // ------------------------------------------------------------------ text (text.py)
+  const TEXT_PREFIX = "SC2:", MODE_KEY = 1, MODE_PASS = 2;
+  const TEXT_AAD = te.encode("SecureCipher text v2");
+  SC.TEXT_PREFIX = TEXT_PREFIX;
+
+  SC.encryptBytes = async function (data, secret, progress) {
+    SC.checkNewPassphrase(secret);
+    const raw = SC.parseRawKey(secret);
+    let head, key;
+    if (raw) { head = new Uint8Array([MODE_KEY]); key = raw; }
+    else {
+      const salt = random(SALT_BYTES);
+      head = concat(new Uint8Array([MODE_PASS]), salt);
+      key = await SC.deriveKey(secret, salt, KEY_BYTES, progress);
+    }
+    const nonce = random(12);
+    return concat(head, nonce, await gcmEncrypt(key, nonce, data, concat(TEXT_AAD, head)));
+  };
+
+  SC.decryptBytes = async function (blob, secret, progress) {
+    if (!secret) throw new CryptoError("Enter the key or passphrase used to encrypt.");
+    if (!blob.length) throw new CryptoError("The encrypted data is empty.");
+    let head, key;
+    if (blob[0] === MODE_KEY) {
+      key = SC.parseRawKey(secret);
+      if (!key) throw new CryptoError("This text was encrypted with a generated key, not a passphrase.");
+      head = blob.subarray(0, 1);
+    } else if (blob[0] === MODE_PASS) {
+      if (blob.length < 17) throw new CryptoError("The encrypted data is damaged or incomplete.");
+      head = blob.subarray(0, 17);
+      key = await SC.deriveKey(secret, head.subarray(1), KEY_BYTES, progress);
+    } else throw new CryptoError("Unknown encryption format.");
+    const rest = blob.subarray(head.length);
+    if (rest.length < 28) throw new CryptoError("The encrypted data is damaged or incomplete.");
+    const out = await gcmDecrypt(key, rest.subarray(0, 12), rest.subarray(12), concat(TEXT_AAD, head));
+    if (!out) throw new CryptoError("Wrong key or passphrase, or the text was modified.");
+    return out;
+  };
+
+  SC.encryptText = async function (plaintext, secret, progress) {
+    if (!plaintext) throw new CryptoError("There is no text to encrypt.");
+    return TEXT_PREFIX + b64encode(await SC.encryptBytes(te.encode(plaintext), secret, progress));
+  };
+
+  SC.decryptText = async function (ciphertext, secret, progress) {
+    const token = ciphertext.replace(/\s+/g, "");
+    if (!token) throw new CryptoError("There is no text to decrypt.");
+    let data;
+    if (token.startsWith(TEXT_PREFIX)) {
+      const blob = b64decode(token.slice(TEXT_PREFIX.length));
+      if (!blob) throw new CryptoError("The encrypted text is not valid (bad base64).");
+      data = await SC.decryptBytes(blob, secret, progress);
+    } else data = await decryptTextV1(token, secret);
+    try { return td.decode(data); } catch (e) { throw new CryptoError("Decrypted data is not text."); }
+  };
+
+  async function decryptTextV1(token, secret) {
+    const key = SC.parseRawKey(secret);
+    if (!key) throw new CryptoError("Wrong key: SecureCipher 1.x text needs the generated AES key.");
+    const blob = b64decode(token);
+    if (!blob || blob.length < 32 || blob.length % 16) throw new CryptoError("The encrypted text is not valid.");
+    try {
+      const k = await subtle.importKey("raw", key, "AES-CBC", false, ["decrypt"]);
+      return new Uint8Array(await subtle.decrypt({ name: "AES-CBC", iv: blob.subarray(0, 16) }, k, blob.subarray(16)));
+    } catch (e) { throw new CryptoError("Wrong key, or the text is damaged."); }
+  }
+
+  SC.vigenere = function (text, key, decrypt = false) {
+    const shifts = [...key.toLowerCase()].filter((c) => c >= "a" && c <= "z").map((c) => c.charCodeAt(0) - 97);
+    if (!shifts.length) throw new CryptoError("The Vigenère key must contain at least one letter (A-Z).");
+    let i = 0, out = "";
+    for (const ch of text) {
+      const lower = ch >= "a" && ch <= "z", upper = ch >= "A" && ch <= "Z";
+      if (lower || upper) {
+        const base = upper ? 65 : 97;
+        let s = shifts[i % shifts.length];
+        if (decrypt) s = -s;
+        out += String.fromCharCode(((ch.charCodeAt(0) - base + s) % 26 + 26) % 26 + base);
+        i++;
+      } else out += ch;
+    }
+    return out;
+  };
+
+  // ------------------------------------------------------------------ DER / PEM
+  function derRead(buf, pos = 0) {
+    const tag = buf[pos];
+    let len = buf[pos + 1], hdr = 2;
+    if (len & 0x80) {
+      const n = len & 0x7f;
+      if (n < 1 || n > 4) throw new CryptoError("Bad key encoding.");
+      len = 0;
+      for (let i = 0; i < n; i++) len = len * 256 + buf[pos + 2 + i];
+      hdr = 2 + n;
+    }
+    const start = pos + hdr, end = start + len;
+    if (end > buf.length) throw new CryptoError("Bad key encoding.");
+    return { tag, start, end, value: buf.subarray(start, end), next: end };
+  }
+  function derChildren(buf, node) {
+    const out = [];
+    let p = node.start;
+    while (p < node.end) { const c = derRead(buf, p); out.push(c); p = c.next; }
+    return out;
+  }
+  function derLen(n) {
+    if (n < 128) return new Uint8Array([n]);
+    const b = [];
+    while (n > 0) { b.unshift(n & 255); n = Math.floor(n / 256); }
+    return new Uint8Array([0x80 | b.length, ...b]);
+  }
+  const der = (tag, ...parts) => { const body = concat(...parts); return concat(new Uint8Array([tag]), derLen(body.length), body); };
+  const derSeq = (...p) => der(0x30, ...p);
+  const derOid = (bytes) => der(0x06, new Uint8Array(bytes));
+  const derOctets = (b) => der(0x04, b);
+  const derInt = (n) => {
+    const b = [];
+    do { b.unshift(n & 255); n = Math.floor(n / 256); } while (n > 0);
+    if (b[0] & 0x80) b.unshift(0);
+    return der(0x02, new Uint8Array(b));
+  };
+  const derNull = () => new Uint8Array([0x05, 0x00]);
+
+  const OID = {
+    rsa: [0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01],
+    pbes2: [0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0d],
+    pbkdf2: [0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0c],
+    hmacSha1: [0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x07],
+    hmacSha256: [0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x02, 0x09],
+    aes128cbc: [0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x02],
+    aes256cbc: [0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x01, 0x2a],
+  };
+  const oidIs = (node, oid) => equal(node.value, new Uint8Array(oid));
+  const rsaAlgId = () => derSeq(derOid(OID.rsa), derNull());
+
+  function pemBlocks(text) {
+    const re = /-----BEGIN ([A-Z0-9 ]+)-----([\s\S]*?)-----END \1-----/g;
+    const out = [];
+    let m;
+    while ((m = re.exec(text))) {
+      if (/Proc-Type:.*ENCRYPTED/.test(m[2]))
+        throw new CryptoError("This key uses old-style OpenSSL encryption, which isn't supported. Re-export it as PKCS#8.");
+      const body = b64decode(m[2].replace(/^[A-Za-z-]+:.*$/gm, "").replace(/\s+/g, ""));
+      if (!body) throw new CryptoError("The key file is damaged.");
+      out.push({ label: m[1], der: body });
+    }
+    return out;
+  }
+  const toPem = (label, bytes) =>
+    `-----BEGIN ${label}-----\n${b64encode(bytes).match(/.{1,64}/g).join("\n")}\n-----END ${label}-----\n`;
+
+  // ------------------------------------------------------------------ RSA (rsa.py)
+  const RSA_MAGIC = te.encode("SCR2"), FLAG_SIGNED = 1;
+  SC.RSA_BEGIN = "-----BEGIN SECURECIPHER MESSAGE-----";
+  SC.RSA_END = "-----END SECURECIPHER MESSAGE-----";
+  SC.RSA_DEFAULT_BITS = 3072;
+  SC.PKCS8_PBKDF2_ITERATIONS = 600000;
+
+  SC.privateKeyIsEncrypted = (pem) => /ENCRYPTED/.test(pem);
+
+  async function makeRsaKey(pkcs8OrSpki, isPrivate) {
+    const fmt = isPrivate ? "pkcs8" : "spki";
+    try {
+      const oaep = await subtle.importKey(fmt, pkcs8OrSpki, { name: "RSA-OAEP", hash: "SHA-256" }, true,
+        isPrivate ? ["decrypt"] : ["encrypt"]);
+      const pss = await subtle.importKey(fmt, pkcs8OrSpki, { name: "RSA-PSS", hash: "SHA-256" }, false,
+        isPrivate ? ["sign"] : ["verify"]);
+      const jwk = await subtle.exportKey("jwk", oaep);
+      const nBytes = b64decode(jwk.n, true);
+      let bits = nBytes.length * 8;
+      for (let b = nBytes[0]; !(b & 0x80) && bits > 0; b <<= 1) bits--;
+      return { oaep, pss, bits, private: isPrivate };
+    } catch (e) {
+      throw new CryptoError(isPrivate ? "This file is not a valid RSA private key." : "This file is not a valid RSA public key.");
+    }
+  }
+
+  SC.loadPublicKey = async function (pemText) {
+    const blocks = pemBlocks(pemText);
+    if (!blocks.length) throw new CryptoError("This file is not a valid public key (PEM).");
+    const b = blocks[0];
+    if (/PRIVATE KEY/.test(b.label))
+      throw new CryptoError("This is a private key. Choose the public key file (keep your private key to yourself).");
+    if (b.label === "PUBLIC KEY") return makeRsaKey(b.der, false);
+    if (b.label === "RSA PUBLIC KEY") return makeRsaKey(derSeq(rsaAlgId(), der(0x03, new Uint8Array([0]), b.der)), false);
+    throw new CryptoError("This file is not a valid public key (PEM).");
+  };
+
+  SC.loadPrivateKey = async function (pemText, passphrase = "") {
+    const blocks = pemBlocks(pemText);
+    if (!blocks.length) throw new CryptoError("This file is not a valid private key (PEM).");
+    const b = blocks[0];
+    if (b.label === "PRIVATE KEY") return makeRsaKey(b.der, true);
+    if (b.label === "RSA PRIVATE KEY")  // PKCS#1, e.g. keys made by SecureCipher 1.x
+      return makeRsaKey(derSeq(derInt(0), rsaAlgId(), derOctets(b.der)), true);
+    if (b.label === "ENCRYPTED PRIVATE KEY") {
+      if (!passphrase) throw new CryptoError("This private key is protected: enter its passphrase.");
+      return makeRsaKey(await decryptPkcs8(b.der, passphrase), true);
+    }
+    if (/PUBLIC KEY/.test(b.label)) throw new CryptoError("This is a public key. Load your private key here.");
+    throw new CryptoError("This file is not a valid private key (PEM).");
+  };
+
+  async function decryptPkcs8(buf, passphrase) {
+    try {
+      const top = derRead(buf);
+      const [algId, encData] = derChildren(buf, top);
+      const [algOid, params] = derChildren(buf, algId);
+      if (!oidIs(algOid, OID.pbes2)) throw new CryptoError("Unsupported private key encryption.");
+      const [kdf, enc] = derChildren(buf, params);
+      const [kdfOid, kdfParams] = derChildren(buf, kdf);
+      if (!oidIs(kdfOid, OID.pbkdf2)) throw new CryptoError("Unsupported private key encryption (only PBKDF2).");
+      const kp = derChildren(buf, kdfParams);
+      const salt = kp[0].value;
+      let iterations = 0;
+      for (const x of kp[1].value) iterations = iterations * 256 + x;
+      let hash = "SHA-1";
+      for (const extra of kp.slice(2)) {
+        if (extra.tag === 0x30) {
+          const prf = derChildren(buf, extra)[0];
+          if (oidIs(prf, OID.hmacSha256)) hash = "SHA-256";
+          else if (!oidIs(prf, OID.hmacSha1)) throw new CryptoError("Unsupported private key encryption (PRF).");
+        }
+      }
+      const [encOid, iv] = derChildren(buf, enc);
+      const keyLen = oidIs(encOid, OID.aes256cbc) ? 32 : oidIs(encOid, OID.aes128cbc) ? 16 : 0;
+      if (!keyLen) throw new CryptoError("Unsupported private key encryption (cipher).");
+      if (iterations > 10000000) throw new CryptoError("Unsupported private key encryption (cost).");
+      const base = await subtle.importKey("raw", te.encode(passphrase), "PBKDF2", false, ["deriveBits"]);
+      const bits = await subtle.deriveBits({ name: "PBKDF2", salt, iterations, hash }, base, keyLen * 8);
+      const k = await subtle.importKey("raw", bits, "AES-CBC", false, ["decrypt"]);
+      try {
+        return new Uint8Array(await subtle.decrypt({ name: "AES-CBC", iv: iv.value }, k, encData.value));
+      } catch (e) { throw new CryptoError("Wrong passphrase for this private key."); }
+    } catch (e) {
+      if (e instanceof CryptoError) throw e;
+      throw new CryptoError("This file is not a valid private key (PEM).");
+    }
+  }
+
+  async function encryptPkcs8(pkcs8, passphrase) {
+    const salt = random(16), iv = random(16), iterations = SC.PKCS8_PBKDF2_ITERATIONS;
+    const base = await subtle.importKey("raw", te.encode(passphrase), "PBKDF2", false, ["deriveBits"]);
+    const bits = await subtle.deriveBits({ name: "PBKDF2", salt, iterations, hash: "SHA-256" }, base, 256);
+    const k = await subtle.importKey("raw", bits, "AES-CBC", false, ["encrypt"]);
+    const ct = new Uint8Array(await subtle.encrypt({ name: "AES-CBC", iv }, k, pkcs8));
+    const algId = derSeq(derOid(OID.pbes2), derSeq(
+      derSeq(derOid(OID.pbkdf2), derSeq(derOctets(salt), derInt(iterations), derSeq(derOid(OID.hmacSha256), derNull()))),
+      derSeq(derOid(OID.aes256cbc), derOctets(iv))));
+    return derSeq(algId, derOctets(ct));
+  }
+
+  SC.generateKeypair = async function (bits = SC.RSA_DEFAULT_BITS, passphrase = "") {
+    const kp = await subtle.generateKey({ name: "RSA-OAEP", modulusLength: bits, publicExponent: new Uint8Array([1, 0, 1]),
+      hash: "SHA-256" }, true, ["encrypt", "decrypt"]);
+    const pkcs8 = new Uint8Array(await subtle.exportKey("pkcs8", kp.privateKey));
+    const spki = new Uint8Array(await subtle.exportKey("spki", kp.publicKey));
+    const priv = passphrase ? toPem("ENCRYPTED PRIVATE KEY", await encryptPkcs8(pkcs8, passphrase))
+      : toPem("PRIVATE KEY", pkcs8);
+    return { privatePem: priv, publicPem: toPem("PUBLIC KEY", spki) };
+  };
+
+  const pssSalt = (bits) => Math.ceil((bits - 1) / 8) - 32 - 2;  // PSS.MAX_LENGTH with SHA-256
+
+  SC.rsaEncrypt = async function (plaintext, recipient, signer = null) {
+    if (!plaintext) throw new CryptoError("There is no text to encrypt.");
+    if (!recipient) throw new CryptoError("Load the recipient's public key first.");
+    const aesKey = random(32), nonce = random(12);
+    const wrapped = new Uint8Array(await subtle.encrypt({ name: "RSA-OAEP" }, recipient.oaep, aesKey));
+    const head = concat(RSA_MAGIC, new Uint8Array([signer ? FLAG_SIGNED : 0]), u16(wrapped.length), wrapped, nonce);
+    let body = concat(head, await gcmEncrypt(aesKey, nonce, te.encode(plaintext), head));
+    if (signer) {
+      const sig = new Uint8Array(await subtle.sign({ name: "RSA-PSS", saltLength: pssSalt(signer.bits) }, signer.pss, body));
+      body = concat(body, sig, u16(sig.length));
+    }
+    return [SC.RSA_BEGIN, ...b64encode(body).match(/.{1,64}/g), SC.RSA_END].join("\n");
+  };
+
+  SC.rsaDecrypt = async function (message, recipient, sender = null) {
+    if (!recipient) throw new CryptoError("Load your private key first.");
+    const msg = message.trim();
+    if (!msg) throw new CryptoError("There is no text to decrypt.");
+    if (msg.startsWith("Ciphertext:")) return rsaDecryptV1(msg, recipient, sender);
+    const m = msg.match(/-----BEGIN SECURECIPHER MESSAGE-----([\s\S]*?)-----END SECURECIPHER MESSAGE-----/);
+    const blob = b64decode((m ? m[1] : msg).replace(/\s+/g, ""));
+    if (!blob || blob.length < 7 || !equal(blob.subarray(0, 4), RSA_MAGIC))
+      throw new CryptoError("This is not a SecureCipher RSA message.");
+    const flags = blob[4], wlen = rd16(blob, 5), headEnd = 7 + wlen + 12;
+    if (blob.length < headEnd + 16) throw new CryptoError("The message is damaged or incomplete.");
+    let body = blob, status = "unsigned";
+    if (flags & FLAG_SIGNED) {
+      if (blob.length < headEnd + 18) throw new CryptoError("The message is damaged or incomplete.");
+      const slen = rd16(blob, blob.length - 2);
+      const sig = blob.subarray(blob.length - 2 - slen, blob.length - 2);
+      body = blob.subarray(0, blob.length - 2 - slen);
+      if (body.length < headEnd + 16) throw new CryptoError("The message is damaged or incomplete.");
+      if (sender) {
+        const ok = await subtle.verify({ name: "RSA-PSS", saltLength: pssSalt(sender.bits) }, sender.pss, sig, body);
+        if (!ok) throw new CryptoError("Signature check FAILED: the message was not signed by this sender's key, or it was modified.");
+        status = "verified";
+      } else status = "not-checked";
+    }
+    const head = body.subarray(0, headEnd);
+    let data = null;
+    try {
+      const aesKey = new Uint8Array(await subtle.decrypt({ name: "RSA-OAEP" }, recipient.oaep, head.subarray(7, 7 + wlen)));
+      data = await gcmDecrypt(aesKey, head.subarray(7 + wlen), body.subarray(headEnd), head);
+    } catch (e) { data = null; }
+    if (!data) throw new CryptoError("This message was not encrypted for your private key, or it was modified.");
+    return { text: new TextDecoder().decode(data), signature: status };
+  };
+
+  async function rsaDecryptV1(msg, recipient, sender) {
+    const f = {};
+    for (const m of msg.matchAll(/^(Ciphertext|Signature):\s*(\S+)\s*$/gm)) f[m[1]] = m[2];
+    const ct = f.Ciphertext && b64decode(f.Ciphertext);
+    const sig = f.Signature ? b64decode(f.Signature) : null;
+    if (!ct || (f.Signature && !sig)) throw new CryptoError("This SecureCipher 1.x message is damaged.");
+    let status = "unsigned";
+    if (sig) {
+      if (sender) {
+        if (!await subtle.verify({ name: "RSA-PSS", saltLength: pssSalt(sender.bits) }, sender.pss, sig, ct))
+          throw new CryptoError("Signature check FAILED for this message.");
+        status = "verified";
+      } else status = "not-checked";
+    }
+    try {
+      const data = await subtle.decrypt({ name: "RSA-OAEP" }, recipient.oaep, ct);
+      return { text: new TextDecoder().decode(data), signature: status };
+    } catch (e) { throw new CryptoError("This message was not encrypted for your private key."); }
+  }
+
+  // ------------------------------------------------------------------ files (files.py)
+  const FILE_MAGIC = te.encode("SCF2");
+  const CHUNK = 1024 * 1024, TAG = 16, HEADER_LEN = 4 + 1 + SALT_BYTES + 7 + 4;
+  SC.ENCRYPTED_SUFFIX = ".encrypted";
+  SC.FILE_CHUNK = CHUNK;
+  SC.defaultEncryptedName = (n) => n + SC.ENCRYPTED_SUFFIX;
+  SC.defaultDecryptedName = (n) => n.toLowerCase().endsWith(SC.ENCRYPTED_SUFFIX) ? n.slice(0, -SC.ENCRYPTED_SUFFIX.length) : n + ".decrypted";
+
+  const fileNonce = (prefix, counter, last) => concat(prefix, u32(counter), new Uint8Array([last ? 1 : 0]));
+  const readSlice = async (blob, start, end) => new Uint8Array(await blob.slice(start, end).arrayBuffer());
+
+  /** Encrypt a Blob/File. Returns a Blob. progress(done, total) per chunk. */
+  SC.encryptFile = async function (file, secret, progress, keyProgress) {
+    SC.checkNewPassphrase(secret);
+    const raw = SC.parseRawKey(secret);
+    let mode, salt, key;
+    if (raw) { mode = MODE_KEY; salt = new Uint8Array(SALT_BYTES); key = raw; }
+    else { mode = MODE_PASS; salt = random(SALT_BYTES); key = await SC.deriveKey(secret, salt, KEY_BYTES, keyProgress); }
+    const prefix = random(7);
+    const header = concat(FILE_MAGIC, new Uint8Array([mode]), salt, prefix, u32(CHUNK));
+    const k = await gcmKey(key);
+    const total = file.size, n = Math.max(1, Math.ceil(total / CHUNK)), parts = [header];
+    for (let i = 0; i < n; i++) {
+      const pt = await readSlice(file, i * CHUNK, Math.min(total, (i + 1) * CHUNK));
+      parts.push(await gcmEncrypt(k, fileNonce(prefix, i, i === n - 1), pt, header));
+      if (progress) progress(Math.min(total, (i + 1) * CHUNK), total);
+    }
+    return new Blob(parts, { type: "application/octet-stream" });
+  };
+
+  SC.decryptFile = async function (file, secret, progress, keyProgress) {
+    if (!secret) throw new CryptoError("Enter the key or passphrase used to encrypt this file.");
+    const header = await readSlice(file, 0, HEADER_LEN);
+    if (header.length < 4 || !equal(header.subarray(0, 4), FILE_MAGIC)) return decryptFernetFile(file, secret, progress);
+    if (header.length < HEADER_LEN) throw new CryptoError("The file is damaged (header too short).");
+    const mode = header[4], salt = header.subarray(5, 21), prefix = header.subarray(21, 28);
+    const chunkSize = rd32(header, 28);
+    let key;
+    if (mode === MODE_KEY) {
+      key = SC.parseRawKey(secret);
+      if (!key) throw new CryptoError("This file was encrypted with a generated key, not a passphrase.");
+    } else if (mode === MODE_PASS) key = await SC.deriveKey(secret, salt, KEY_BYTES, keyProgress);
+    else throw new CryptoError("Unknown file format version.");
+    if (chunkSize < 1 || chunkSize > 64 * 1024 * 1024) throw new CryptoError("The file is damaged (bad chunk size).");
+    const k = await gcmKey(key);
+    const size = chunkSize + TAG, total = file.size - HEADER_LEN;
+    if (total < TAG) throw new CryptoError("The file is damaged or truncated.");
+    const n = Math.max(1, Math.ceil(total / size)), parts = [];
+    for (let i = 0; i < n; i++) {
+      const start = HEADER_LEN + i * size;
+      const ct = await readSlice(file, start, Math.min(file.size, start + size));
+      if (ct.length < TAG) throw new CryptoError("The file is damaged or truncated.");
+      const pt = await gcmDecrypt(k, fileNonce(prefix, i, i === n - 1), ct, header);
+      if (!pt) throw new CryptoError(i === 0 ? "Wrong key or passphrase." : "The file is damaged, truncated or was modified.");
+      parts.push(pt);
+      if (progress) progress(Math.min(total, (i + 1) * size), total);
+    }
+    return new Blob(parts, { type: "application/octet-stream" });
+  };
+
+  async function decryptFernetFile(file, secret, progress) {
+    const fkey = b64decode(secret.trim(), true);
+    if (!fkey || fkey.length !== 32)
+      throw new CryptoError("This file isn't in SecureCipher 2 format. If it came from SecureCipher 1.x, enter the Fernet key it was encrypted with.");
+    const tokenText = new TextDecoder().decode(await readSlice(file, 0, file.size)).trim();
+    const tok = b64decode(tokenText, true);
+    const bad = () => new CryptoError("Wrong key, or this is not an encrypted SecureCipher file.");
+    if (!tok || tok.length < 57 || tok[0] !== 0x80 || (tok.length - 57) % 16) throw bad();
+    const mac = await subtle.importKey("raw", fkey.subarray(0, 16), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    if (!await subtle.verify("HMAC", mac, tok.subarray(tok.length - 32), tok.subarray(0, tok.length - 32))) throw bad();
+    const k = await subtle.importKey("raw", fkey.subarray(16), "AES-CBC", false, ["decrypt"]);
+    try {
+      const pt = await subtle.decrypt({ name: "AES-CBC", iv: tok.subarray(9, 25) }, k, tok.subarray(25, tok.length - 32));
+      if (progress) progress(file.size, file.size);
+      return new Blob([pt], { type: "application/octet-stream" });
+    } catch (e) { throw bad(); }
+  }
+
+  // ------------------------------------------------------------------ steganography (stego.py / stegano LSB)
+  /** Characters an image of w x h pixels can hold (same estimate as the desktop app). */
+  SC.stegoCapacity = (w, h) => Math.max(Math.floor((w * h * 3) / 8) - 16, 0);
+
+  /** Hide text in RGBA pixel data (modified in place). Alpha is forced to opaque. */
+  SC.stegoEmbed = function (rgba, width, height, payload) {
+    const msg = te.encode(payload);
+    const bytes = concat(te.encode(`${msg.length}:`), msg);
+    const nbits = bytes.length * 8, padded = Math.ceil(nbits / 3) * 3;
+    if (padded > width * height * 3) throw new CryptoError("The image is too small for this message.");
+    for (let p = 0; p < width * height; p++) rgba[p * 4 + 3] = 255;
+    for (let i = 0; i < padded; i++) {
+      const bit = i < nbits ? (bytes[i >> 3] >> (7 - (i & 7))) & 1 : 0;
+      const px = Math.floor(i / 3), c = px * 4 + (i % 3);
+      rgba[c] = (rgba[c] & 0xfe) | bit;
+    }
+  };
+
+  /** Read a hidden message from RGBA pixel data, or return null. */
+  SC.stegoExtract = function (rgba, width, height) {
+    const total = width * height * 3;
+    let byte = 0, count = 0, limit = null, prefix = "", prefixLen = 0;
+    const bytes = [];
+    for (let i = 0; i < total; i++) {
+      const px = Math.floor(i / 3);
+      byte |= (rgba[px * 4 + (i % 3)] & 1) << (7 - count);
+      if (++count === 8) {
+        bytes.push(byte);
+        if (limit === null) {
+          if (byte === 58) {  // ':'
+            if (!/^\d+$/.test(prefix)) return null;
+            limit = parseInt(prefix, 10);
+            prefixLen = prefix.length + 1;
+          } else {
+            prefix += String.fromCharCode(byte);
+            if (prefix.length > 12) return null;
+          }
+        }
+        byte = 0; count = 0;
+        if (limit !== null && bytes.length - prefixLen === limit) {
+          try { return td.decode(new Uint8Array(bytes.slice(prefixLen))); } catch (e) { return null; }
+        }
+        if (limit !== null && bytes.length - prefixLen > limit) return null;
+      }
+    }
+    return null;
+  };
+
+  SC.stegoPayload = async (message, password, progress) => {
+    if (!message) throw new CryptoError("Enter the message to hide.");
+    return password ? SC.encryptText(message, password, progress) : message;
+  };
+
+  SC.stegoOpenPayload = async (payload, password, progress) => {
+    if (payload === null || payload === "") throw new CryptoError("No hidden message was found in this image.");
+    if (payload.startsWith(TEXT_PREFIX)) {
+      if (!password) throw new PasswordRequired("This hidden message is encrypted. Enter its password.");
+      return SC.decryptText(payload, password, progress);
+    }
+    return payload;
+  };
+
+  // ------------------------------------------------------------------ vault crypto (vault.py)
+  SC.MIN_MASTER_LEN = 10;
+  SC.checkMasterPassword = (pw) => {
+    if (pw.length < SC.MIN_MASTER_LEN) throw new CryptoError(`The master password must be at least ${SC.MIN_MASTER_LEN} characters.`);
+    if (pw.trim() !== pw) throw new CryptoError("The master password must not start or end with a space.");
+  };
+  SC.vaultKeyAad = (username) => te.encode("vault-key:" + username.toLowerCase());
+  SC.entryAad = (userId, entryId) => te.encode(`entry:${userId}:${entryId}`);
+  SC.splitMaster = async (master, salt, progress) => {
+    const k = await SC.deriveKey(master, salt, 64, progress);
+    return { auth: k.subarray(0, 32), wrap: k.subarray(32) };
+  };
+  SC.sha256 = async (b) => new Uint8Array(await subtle.digest("SHA-256", b));
+  SC.utf8 = (s) => te.encode(s);
+  SC.fromUtf8 = (b) => new TextDecoder().decode(b);
+
+  root.SCCore = SC;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>/* SecureCipher web app: UI logic. Crypto lives in core.js (window.SCCore). */
+(function () {
+  "use strict";
+  const SC = window.SCCore;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const VERSION = "2.1.0";
+  const isHttp = /^https?:$/.test(location.protocol);
+  const isNative = !!window.SCAndroid;
+
+  // ================================================================ platform hooks
+  // In the Android app (android/) files and the clipboard go through the native bridge;
+  // on the web they use downloads, the share sheet and the clipboard API.
+  function androidPlatform(N) {
+    const pending = {};
+    window.__scNative = (id, status) => { const cb = pending[id]; if (cb) { delete pending[id]; cb(status); } };
+    async function send(blob, name, mode) {
+      const id = N.begin(name, blob.type || "application/octet-stream");
+      if (!id) throw new Error("Couldn't prepare the file");
+      const CHUNK = 768 * 1024;
+      for (let o = 0; o < blob.size; o += CHUNK) {
+        const part = new Uint8Array(await blob.slice(o, o + CHUNK).arrayBuffer());
+        if (!N.append(id, SC.b64encode(part))) throw new Error("Couldn't write the file (is the phone's storage full?)");
+      }
+      const status = await new Promise((res) => { pending[id] = res; N.finish(id, mode); });
+      if (status === "error") throw new Error("Couldn't save the file");
+      return status === "ok";
+    }
+    const guard = (p) => p.catch((e) => { toast(e.message); return false; });
+    return {
+      saveFile: (b, n) => guard(send(b, n, "save").then((ok) => { if (ok) toast("Saved"); return ok; })),
+      canShareFiles: () => true,
+      shareFile: (b, n) => guard(send(b, n, "share")),
+      canShareText: () => true,
+      shareText: async (t) => N.shareText(t),
+      copy: async (t) => N.copy(t),
+      paste: async () => N.paste(),
+    };
+  }
+  const Platform = isNative ? androidPlatform(window.SCAndroid) : {
+    async saveFile(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return true;
+    },
+    canShareFiles(blob, name) {
+      try { return !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name)] })); } catch (e) { return false; }
+    },
+    async shareFile(blob, name) {
+      await navigator.share({ files: [new File([blob], name, { type: blob.type || "application/octet-stream" })] });
+    },
+    canShareText() { return !!navigator.share; },
+    async shareText(text) { await navigator.share({ text }); },
+    async copy(text) { await navigator.clipboard.writeText(text); },
+    async paste() { return navigator.clipboard.readText(); },
+  };
+
+  // ================================================================ small helpers
+  const settings = {
+    get(k, d) { try { const v = localStorage.getItem("sc-" + k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("sc-" + k, v); } catch (e) { /* storage disabled */ } },
+  };
+
+  function toast(msg, ms = 2600) {
+    const t = $("#toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
+  }
+  function setStatus(el, msg, kind = "") { el.textContent = msg; el.className = "status " + kind; }
+  const errText = (e) => (e instanceof SC.CryptoError ? e.message : "Unexpected error: " + (e && e.message || e));
+  function progress(el) {
+    const bar = el.firstElementChild;
+    return {
+      show() { el.classList.remove("hidden"); bar.style.width = "0"; },
+      set(f) { bar.style.width = Math.round(Math.min(1, Math.max(0, f)) * 100) + "%"; },
+      hide() { el.classList.add("hidden"); },
+    };
+  }
+  async function busy(buttons, fn) {
+    buttons.forEach((b) => (b.disabled = true));
+    try { return await fn(); } finally { buttons.forEach((b) => (b.disabled = false)); }
+  }
+  function humanSize(n) {
+    const u = ["bytes", "KB", "MB", "GB"];
+    let i = 0;
+    while (n >= 1024 && i < 3) { n /= 1024; i++; }
+    return i ? `${n.toFixed(1)} ${u[i]}` : `${n} bytes`;
+  }
+  function pickFile(accept = "") {
+    return new Promise((resolve) => {
+      const inp = document.createElement("input");
+      inp.type = "file"; if (accept) inp.accept = accept;
+      inp.onchange = () => resolve(inp.files[0] || null);
+      inp.click();
+    });
+  }
+  function bindSegmented(seg, onChange) {
+    seg.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      $$("button", seg).forEach((x) => x.classList.toggle("on", x === b));
+      onChange(b.dataset.v);
+    });
+  }
+  const segValue = (seg) => $("button.on", seg).dataset.v;
+
+  // show/hide password toggles
+  document.addEventListener("click", (e) => {
+    const eye = e.target.closest(".eye"); if (!eye) return;
+    e.preventDefault();
+    const inp = eye.parentElement.querySelector("input");
+    const show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    eye.classList.toggle("shown", show);
+    eye.setAttribute("aria-label", show ? "Hide" : "Show");
+  });
+  const hideSecret = (inp) => { inp.type = "password"; const e = inp.parentElement.querySelector(".eye"); if (e) e.classList.remove("shown"); };
+  const showSecret = (inp) => { inp.type = "text"; const e = inp.parentElement.querySelector(".eye"); if (e) e.classList.add("shown"); };
+
+  // clipboard with auto-clear for secrets
+  async function copySecret(text, what = "Copied") {
+    try { await Platform.copy(text); } catch (e) { toast("Couldn't access the clipboard"); return; }
+    const secs = parseInt(settings.get("clip", "30"), 10);
+    if (secs > 0) {
+      clearTimeout(copySecret._t);
+      copySecret._t = setTimeout(() => { Platform.copy("").catch(() => {}); }, secs * 1000);
+      toast(`${what}. The clipboard clears in ${secs} s.`);
+    } else toast(what);
+  }
+  async function copyPlain(text) {
+    try { await Platform.copy(text); toast("Copied"); } catch (e) { toast("Couldn't access the clipboard"); }
+  }
+
+  // ================================================================ dialogs
+  const dlg = $("#dlg");
+  function dialog({ title, html = "", buttons = [["OK", "primary", true]], onOpen }) {
+    return new Promise((resolve) => {
+      $("#dlgTitle").textContent = title;
+      $("#dlgBody").innerHTML = html;
+      const box = $("#dlgBtns");
+      box.innerHTML = "";
+      for (const [label, cls, value] of buttons) {
+        const b = document.createElement("button");
+        b.className = "btn " + (cls || ""); b.textContent = label; b.value = String(value);
+        b.type = value === "submit" ? "submit" : "button";
+        b.onclick = (ev) => {
+          if (value === "submit") return;  // handled by form submit
+          ev.preventDefault(); close(value);
+        };
+        box.appendChild(b);
+      }
+      const form = $("#dlgForm");
+      form.onsubmit = (ev) => { ev.preventDefault(); close("submit"); };
+      const close = (v) => {
+        if (v === "submit" && dialog.validate && !dialog.validate()) return;
+        dialog.validate = null;
+        dlg.close(); resolve(v);
+      };
+      dlg.oncancel = (ev) => { ev.preventDefault(); close(false); };
+      dlg.showModal();
+      if (onOpen) onOpen($("#dlgBody"));
+      const first = $("#dlgBody input");
+      if (first) first.focus();
+    });
+  }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const info = (title, msg) => dialog({ title, html: `<p>${esc(msg).replace(/\n/g, "<br>")}</p>` });
+  const confirmDlg = async (title, msg, yes = "Continue", danger = false) =>
+    (await dialog({ title, html: `<p>${esc(msg).replace(/\n/g, "<br>")}</p>`,
+      buttons: [["Cancel", "ghost", false], [yes, danger ? "danger" : "primary", true]] })) === true;
+  async function promptPassword(title, msg) {
+    const v = await dialog({
+      title, html: `<p>${esc(msg)}</p><div class="secret"><input id="dlgPw" type="password" autocomplete="off"><button class="eye" type="button"></button></div>`,
+      buttons: [["Cancel", "ghost", false], ["OK", "primary", "submit"]],
+    });
+    return v === "submit" ? $("#dlgPw").value : null;
+  }
+
+  // ================================================================ navigation & theme
+  const pages = ["home", "text", "files", "stego", "vault", "settings"];
+  function go(name) {
+    if (!pages.includes(name)) name = "home";
+    $$(".page").forEach((p) => p.classList.toggle("on", p.id === "page-" + name));
+    $$(".nav button").forEach((b) => b.classList.toggle("on", b.dataset.go === name));
+    if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-go]"); if (b) { e.preventDefault(); go(b.dataset.go); }
+  });
+  window.addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+  function applyTheme(name) {
+    document.documentElement.dataset.theme = name;
+    $$("#themeSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === name));
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = name === "light" ? "#04293A" : "#03202D";
+  }
+  const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+  applyTheme(settings.get("theme", prefersLight ? "light" : "dark"));
+  bindSegmented($("#themeSeg"), (v) => { settings.set("theme", v); applyTheme(v); });
+
+  // ================================================================ TEXT
+  const T = {
+    method: $("#textMethod"), secret: $("#textSecret"), vig: $("#vigKey"), input: $("#textIn"), output: $("#textOut"),
+    status: $("#textStatus"), prog: progress($("#textProg")), enc: $("#textEnc"), dec: $("#textDec"),
+    pub: null, priv: null,
+  };
+  bindSegmented(T.method, (v) => {
+    $$("#page-text [data-method]").forEach((d) => d.classList.toggle("hidden", d.dataset.method !== v));
+    setStatus(T.status, "");
+  });
+  $("#textGen").onclick = () => { T.secret.value = SC.generateKey(); showSecret(T.secret); toast("New random key generated. Save it somewhere safe."); };
+  $("#textPaste").onclick = async () => { try { T.input.value = await Platform.paste(); } catch (e) { toast("Paste with your keyboard: clipboard access was refused"); } };
+  $("#textClear").onclick = () => { T.input.value = ""; };
+  $("#textSwap").onclick = () => { if (T.output.value) { T.input.value = T.output.value; T.output.value = ""; setStatus(T.status, ""); } };
+  $("#textCopy").onclick = () => { if (T.output.value) copyPlain(T.output.value); };
+  $("#textShare").onclick = async () => {
+    if (!T.output.value) return;
+    if (Platform.canShareText()) { try { await Platform.shareText(T.output.value); } catch (e) { /* cancelled */ } }
+    else copyPlain(T.output.value);
+  };
+
+  const kdfProgress = (p) => (x) => p.set(x);
+  async function runText(fn, okMsg, kind = "ok") {
+    setStatus(T.status, "Working…");
+    T.prog.show();
+    try {
+      const out = await busy([T.enc, T.dec], fn);
+      T.output.value = typeof out === "string" ? out : out.text;
+      setStatus(T.status, typeof okMsg === "function" ? okMsg(out)[0] : okMsg, typeof okMsg === "function" ? okMsg(out)[1] : kind);
+    } catch (e) {
+      T.output.value = "";
+      setStatus(T.status, errText(e), "err");
+      if (!(e instanceof SC.CryptoError)) console.error(e);
+    } finally { T.prog.hide(); }
+  }
+
+  T.enc.onclick = () => {
+    const text = T.input.value, m = segValue(T.method);
+    if (!text) return setStatus(T.status, "Type the text to encrypt first.", "err");
+    if (m === "aes") {
+      if (!T.secret.value) return setStatus(T.status, "Enter a passphrase or generate a key.", "err");
+      return runText(() => SC.encryptText(text, T.secret.value, kdfProgress(T.prog)), "Encrypted with AES-256-GCM.");
+    }
+    if (m === "rsa") {
+      if (!T.pub) return setStatus(T.status, "Load the recipient's public key.", "err");
+      return runText(() => SC.rsaEncrypt(text, T.pub, T.priv),
+        T.priv ? "Encrypted and signed with your private key." : "Encrypted (not signed: load your private key to sign).");
+    }
+    try { T.output.value = SC.vigenere(text, T.vig.value); setStatus(T.status, "Encoded with Vigenère (not secure).", "warn"); }
+    catch (e) { T.output.value = ""; setStatus(T.status, errText(e), "err"); }
+  };
+  T.dec.onclick = () => {
+    const text = T.input.value, m = segValue(T.method);
+    if (!text.trim()) return setStatus(T.status, "Paste the encrypted text into the input box first.", "err");
+    if (m === "aes") return runText(() => SC.decryptText(text, T.secret.value, kdfProgress(T.prog)), "Decrypted. The text was not modified.");
+    if (m === "rsa") {
+      if (!T.priv) return setStatus(T.status, "Load your private key to decrypt.", "err");
+      return runText(() => SC.rsaDecrypt(text, T.priv, T.pub), (r) => ({
+        "verified": ["Decrypted. ✓ Signature verified: sent by the owner of the loaded public key.", "ok"],
+        "not-checked": ["Decrypted. The message is signed: load the sender's public key to verify it.", "warn"],
+        "unsigned": ["Decrypted. The message was not signed, so the sender is not proven.", "warn"],
+      })[r.signature]);
+    }
+    try { T.output.value = SC.vigenere(text, T.vig.value, true); setStatus(T.status, "Decoded with Vigenère.", "warn"); }
+    catch (e) { T.output.value = ""; setStatus(T.status, errText(e), "err"); }
+  };
+
+  function keySlot(el, isPrivate) {
+    const name = $(".keyname", el), clear = $(".clear", el);
+    const set = (key, label) => {
+      if (isPrivate) T.priv = key; else T.pub = key;
+      name.textContent = key ? `${label} · RSA ${key.bits}` : "Not loaded";
+      name.classList.toggle("ok", !!key);
+      clear.classList.toggle("hidden", !key);
+    };
+    clear.onclick = () => set(null);
+    $(".load", el).onclick = async () => {
+      const choice = await dialog({
+        title: isPrivate ? "Load your private key" : "Load a public key",
+        html: `<p class="muted small">Choose a .pem file, or paste the key text.</p><textarea id="pemPaste" rows="5" class="mono" placeholder="-----BEGIN ${isPrivate ? "PRIVATE" : "PUBLIC"} KEY-----"></textarea>`,
+        buttons: [["Cancel", "ghost", false], ["Choose file…", "", "file"], ["Use pasted key", "primary", "paste"]],
+      });
+      let pem = "", label = "pasted key";
+      if (choice === "file") {
+        const f = await pickFile(".pem,.key,.txt,application/x-pem-file,text/plain");
+        if (!f) return;
+        if (f.size > 1024 * 1024) return info("Not a key", "That file is too large to be a key.");
+        pem = await f.text(); label = f.name;
+      } else if (choice === "paste") pem = $("#pemPaste") ? $("#pemPaste").value : "";
+      else return;
+      try {
+        let key;
+        if (isPrivate) {
+          let pw = "";
+          if (SC.privateKeyIsEncrypted(pem)) {
+            pw = await promptPassword("Key passphrase", "This private key is protected. Enter its passphrase:");
+            if (pw === null) return;
+          }
+          key = await SC.loadPrivateKey(pem, pw);
+        } else key = await SC.loadPublicKey(pem);
+        set(key, label);
+      } catch (e) { info("Could not load key", errText(e)); }
+    };
+  }
+  keySlot($("#slotPub"), false);
+  keySlot($("#slotPriv"), true);
+
+  $("#genPair").onclick = async () => {
+    const v = await dialog({
+      title: "Generate RSA key pair",
+      html: `<p class="muted small">Creates a private key (keep it secret) and a public key (share it). People encrypt to you with your public key; only your private key can decrypt.</p>
+        <label class="lbl">Key size</label><select id="kpBits"><option value="2048">2048 bits</option><option value="3072" selected>3072 bits</option><option value="4096">4096 bits</option></select>
+        <label class="lbl">Private key passphrase (recommended)</label><div class="secret"><input id="kpPw" type="password" autocomplete="off"><button class="eye" type="button"></button></div>
+        <div class="secret"><input id="kpPw2" type="password" placeholder="Repeat passphrase" autocomplete="off"><button class="eye" type="button"></button></div>
+        <p class="status err" id="kpErr"></p>`,
+      buttons: [["Cancel", "ghost", false], ["Generate", "primary", "submit"]],
+    });
+    dialog.validate = null;
+    if (v !== "submit") return;
+    const bits = parseInt($("#kpBits").value, 10), pw = $("#kpPw").value, pw2 = $("#kpPw2").value;
+    if (pw !== pw2) return info("Not generated", "The passphrases don't match.");
+    if (pw && pw.length < 8) return info("Not generated", "Use at least 8 characters for the passphrase, or leave it empty.");
+    toast("Generating keys…", 8000);
+    let kp;
+    try { kp = await SC.generateKeypair(bits, pw); } catch (e) { return info("Key generation failed", errText(e)); }
+    toast("Keys generated");
+    const pemBlob = (s) => new Blob([s], { type: "application/x-pem-file" });
+    for (;;) {
+      const c = await dialog({
+        title: "Save your new keys",
+        html: `<p>Save both files.<br><b>public_key.pem</b>: share this with people who send you messages.<br><b>private_key.pem</b>: keep it secret${pw ? " (protected by your passphrase)" : ""}.</p>`,
+        buttons: [["Done", "ghost", "done"], ["Save public key", "", "pub"], ["Save private key", "primary", "priv"]],
+      });
+      if (c === "pub") await Platform.saveFile(pemBlob(kp.publicPem), "public_key.pem");
+      else if (c === "priv") await Platform.saveFile(pemBlob(kp.privatePem), "private_key.pem");
+      else break;
+    }
+  };
+
+  // ================================================================ FILES
+  const F = { file: null, result: null, resultName: "", secret: $("#fileSecret"), status: $("#fileStatus"),
+    prog: progress($("#fileProg")), enc: $("#fileEnc"), dec: $("#fileDec") };
+  const drop = $("#drop");
+  function setFile(f) {
+    F.file = f; F.result = null;
+    $("#fileResult").classList.add("hidden");
+    $("#fileName").textContent = f ? f.name : "Tap to choose a file";
+    $("#fileMeta").textContent = f ? `${f.name.toLowerCase().endsWith(".encrypted") ? "SecureCipher encrypted file" : "File"} · ${humanSize(f.size)} · tap to change` : "or drop it here";
+    setStatus(F.status, "");
+  }
+  $("#fileInput").onchange = (e) => setFile(e.target.files[0] || null);
+  ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) setFile(f); });
+  $("#fileGen").onclick = () => { F.secret.value = SC.generateKey(); showSecret(F.secret); toast("New random key generated. Save it somewhere safe."); };
+
+  async function runFile(encrypt) {
+    if (!F.file) return setStatus(F.status, "Choose a file first.", "err");
+    if (!F.secret.value) return setStatus(F.status, "Enter the key or passphrase.", "err");
+    if (encrypt && F.file.name.toLowerCase().endsWith(".encrypted") &&
+        !await confirmDlg("Already encrypted?", "This file looks already encrypted. Encrypt it again?")) return;
+    const secret = F.secret.value, src = F.file;
+    $("#fileResult").classList.add("hidden");
+    F.prog.show();
+    const verb = encrypt ? "Encrypt" : "Decrypt";
+    setStatus(F.status, SC.parseRawKey(secret) ? `${verb}ing…` : "Deriving key from passphrase…");
+    try {
+      const onProg = (d, t) => { F.prog.set(t ? d / t : 1); setStatus(F.status, `${verb}ing… ${humanSize(d)} of ${humanSize(t)}`); };
+      const onKdf = (x) => F.prog.set(x);
+      const out = await busy([F.enc, F.dec], () => encrypt ? SC.encryptFile(src, secret, onProg, onKdf) : SC.decryptFile(src, secret, onProg, onKdf));
+      F.result = out;
+      F.resultName = encrypt ? SC.defaultEncryptedName(src.name) : SC.defaultDecryptedName(src.name);
+      F.prog.set(1);
+      setStatus(F.status, `✓ ${verb}ed: ${F.resultName} (${humanSize(out.size)}). Save or share it below.`, "ok");
+      $("#fileResult").classList.remove("hidden");
+      $("#fileShare").classList.toggle("hidden", !Platform.canShareFiles(out, F.resultName));
+    } catch (e) {
+      F.prog.hide();
+      setStatus(F.status, errText(e), "err");
+      if (!(e instanceof SC.CryptoError)) console.error(e);
+    }
+  }
+  F.enc.onclick = () => runFile(true);
+  F.dec.onclick = () => runFile(false);
+  $("#fileSave").onclick = () => F.result && Platform.saveFile(F.result, F.resultName);
+  $("#fileShare").onclick = async () => { if (F.result) try { await Platform.shareFile(F.result, F.resultName); } catch (e) { /* cancelled */ } };
+
+  // ================================================================ STEGO
+  const MAX_PIXELS = 40e6;
+  bindSegmented($("#stegoMode"), (v) => $$("[data-stego]").forEach((c) => c.classList.toggle("hidden", c.dataset.stego !== v)));
+
+  async function loadPixels(file) {
+    let bmp;
+    try { bmp = await createImageBitmap(file, { premultiplyAlpha: "none", colorSpaceConversion: "none" }); }
+    catch (e) { throw new SC.CryptoError("Could not open this image. Use PNG, JPEG, BMP or WebP."); }
+    if (bmp.width * bmp.height > MAX_PIXELS) throw new SC.CryptoError("This image is too large for this device. Use a smaller one.");
+    const c = document.createElement("canvas");
+    c.width = bmp.width; c.height = bmp.height;
+    const ctx = c.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" });
+    ctx.drawImage(bmp, 0, 0);
+    const img = ctx.getImageData(0, 0, c.width, c.height, { colorSpace: "srgb" });
+    bmp.close && bmp.close();
+    return { canvas: c, ctx, img };
+  }
+  function imagePicker(el, onPick) {
+    const st = { file: null, w: 0, h: 0 };
+    $("input", el).onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const bmp = await createImageBitmap(f);
+        st.file = f; st.w = bmp.width; st.h = bmp.height; bmp.close && bmp.close();
+      } catch (err) { return info("Can't use this image", "Could not open this image. Use PNG, JPEG, BMP or WebP."); }
+      const img = $("img", el);
+      if (img.src) URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(f);
+      $(".imgname", el).textContent = f.name;
+      $(".imgmeta", el).textContent = `${st.w} × ${st.h} px · holds about ${SC.stegoCapacity(st.w, st.h).toLocaleString()} characters`;
+      e.target.value = "";
+      onPick && onPick();
+    };
+    return st;
+  }
+  const S = { msg: $("#stegoMsg"), pw: $("#stegoPw"), count: $("#stegoCount"), prog: progress($("#stegoProg")), result: null, resultName: "" };
+  S.cover = imagePicker($("#coverPick"), updateCount);
+  S.secret = imagePicker($("#secretPick"));
+  function updateCount() {
+    const n = new TextEncoder().encode(S.msg.value).length;
+    if (!S.cover.file) { S.count.textContent = `${n.toLocaleString()} characters`; S.count.className = "hint"; return; }
+    const cap = SC.stegoCapacity(S.cover.w, S.cover.h);
+    S.count.textContent = `${n.toLocaleString()} / ${cap.toLocaleString()} characters` + (n > cap ? "  (too long for this image)" : "") +
+      (S.pw.value ? "  (a password adds ~35%)" : "");
+    S.count.className = n > cap ? "status err" : "hint";
+  }
+  S.msg.oninput = updateCount; S.pw.oninput = updateCount; updateCount();
+
+  $("#stegoHide").onclick = async () => {
+    if (!S.cover.file) return info("No image", "Choose a cover image first.");
+    if (!S.msg.value) return info("No message", "Type the message to hide.");
+    $("#stegoResult").classList.add("hidden");
+    S.prog.show();
+    try {
+      await busy([$("#stegoHide")], async () => {
+        const payload = await SC.stegoPayload(S.msg.value, S.pw.value, (x) => S.prog.set(x * 0.8));
+        const { canvas, ctx, img } = await loadPixels(S.cover.file);
+        const need = new TextEncoder().encode(payload).length + 16;
+        const cap = SC.stegoCapacity(canvas.width, canvas.height);
+        if (need > cap) throw new SC.CryptoError(`The image is too small for this message: it holds about ${cap.toLocaleString()} characters, the message needs ${need.toLocaleString()}.`);
+        SC.stegoEmbed(img.data, canvas.width, canvas.height, payload);
+        ctx.putImageData(img, 0, 0);
+        // verify before handing it over: read the pixels back and check the message is intact
+        const check = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        if (SC.stegoExtract(check.data, canvas.width, canvas.height) !== payload)
+          throw new SC.CryptoError("This browser altered the image while saving, so the message would be lost. Try another browser.");
+        S.result = await new Promise((res) => canvas.toBlob(res, "image/png"));
+        S.resultName = S.cover.file.name.replace(/\.[^.]+$/, "") + "_hidden.png";
+      });
+      S.prog.set(1);
+      $("#stegoResult").classList.remove("hidden");
+      $("#stegoShare").classList.toggle("hidden", !Platform.canShareFiles(S.result, S.resultName));
+      toast(S.pw.value ? "Message hidden and encrypted" : "Message hidden (no password)");
+    } catch (e) { info("Could not hide the message", errText(e)); }
+    finally { setTimeout(() => S.prog.hide(), 400); }
+  };
+  $("#stegoSave").onclick = () => S.result && Platform.saveFile(S.result, S.resultName);
+  $("#stegoShare").onclick = async () => { if (S.result) try { await Platform.shareFile(S.result, S.resultName); } catch (e) { /* cancelled */ } };
+
+  $("#stegoReveal").onclick = async () => {
+    const st = $("#revealStatus"), out = $("#revealOut"), pr = progress($("#revealProg"));
+    if (!S.secret.file) return info("No image", "Choose the image to read.");
+    out.value = ""; setStatus(st, "Reading…");
+    pr.show();
+    try {
+      await busy([$("#stegoReveal")], async () => {
+        const { canvas, img } = await loadPixels(S.secret.file);
+        const payload = SC.stegoExtract(img.data, canvas.width, canvas.height);
+        out.value = await SC.stegoOpenPayload(payload, $("#revealPw").value, (x) => pr.set(x));
+      });
+      setStatus(st, "✓ Hidden message found.", "ok");
+    } catch (e) {
+      setStatus(st, errText(e), "err");
+      if (e instanceof SC.PasswordRequired) $("#revealPw").focus();
+    } finally { pr.hide(); }
+  };
+  $("#revealCopy").onclick = () => $("#revealOut").value && copyPlain($("#revealOut").value);
+
+  // ================================================================ VAULT storage (IndexedDB)
+  const DB = {
+    db: null,
+    open() {
+      if (this.db) return Promise.resolve(this.db);
+      return new Promise((res, rej) => {
+        const r = indexedDB.open("securecipher", 1);
+        r.onupgradeneeded = () => {
+          const db = r.result;
+          const u = db.createObjectStore("users", { keyPath: "id" });
+          u.createIndex("uname", "uname", { unique: true });
+          const e = db.createObjectStore("entries", { keyPath: "id" });
+          e.createIndex("userId", "userId");
+        };
+        r.onsuccess = () => { this.db = r.result; res(this.db); };
+        r.onerror = () => rej(new SC.CryptoError("This browser blocked storage (private mode?), so the vault can't be used."));
+      });
+    },
+    async tx(stores, mode, fn) {
+      const db = await this.open();
+      return new Promise((res, rej) => {
+        const t = db.transaction(stores, mode);
+        let out;
+        Promise.resolve(fn(t)).then((v) => { out = v; });
+        t.oncomplete = () => res(out);
+        t.onerror = t.onabort = () => rej(t.error || new Error("storage error"));
+      });
+    },
+    req: (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }),
+    userByName(name) { return this.tx(["users"], "readonly", (t) => this.req(t.objectStore("users").index("uname").get(name.trim().toLowerCase()))); },
+    putUser(u) { return this.tx(["users"], "readwrite", (t) => { t.objectStore("users").put(u); }); },
+    entries(userId) { return this.tx(["entries"], "readonly", (t) => this.req(t.objectStore("entries").index("userId").getAll(userId))); },
+    putEntry(e) { return this.tx(["entries"], "readwrite", (t) => { t.objectStore("entries").put(e); }); },
+    putEntries(list) { return this.tx(["entries"], "readwrite", (t) => { const s = t.objectStore("entries"); list.forEach((e) => s.put(e)); }); },
+    deleteEntry(id) { return this.tx(["entries"], "readwrite", (t) => { t.objectStore("entries").delete(id); }); },
+    async deleteUser(userId) {
+      const ids = (await this.entries(userId)).map((e) => e.id);
+      return this.tx(["users", "entries"], "readwrite", (t) => {
+        ids.forEach((id) => t.objectStore("entries").delete(id));
+        t.objectStore("users").delete(userId);
+      });
+    },
+  };
+  const uid = () => SC.b64encode(SC.random(12), true);
+  const now = () => Math.floor(Date.now() / 1000);
+
+  const Vault = {
+    session: null,
+    async create(username, master, onKdf) {
+      username = username.trim();
+      if (!username) throw new SC.CryptoError("Choose a username.");
+      SC.checkMasterPassword(master);
+      if (await DB.userByName(username)) throw new SC.CryptoError("That username already exists on this device.");
+      const salt = SC.random(16);
+      const { auth, wrap } = await SC.splitMaster(master, salt, onKdf);
+      const vaultKey = SC.random(32);
+      const user = { id: uid(), username, uname: username.toLowerCase(), salt, authHash: await SC.sha256(auth),
+        wrappedKey: await SC.seal(wrap, vaultKey, SC.vaultKeyAad(username)), created: now() };
+      await DB.putUser(user);
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      return this._open(user, vaultKey);
+    },
+    async login(username, master, onKdf) {
+      const user = await DB.userByName(username || "");
+      const { auth, wrap } = await SC.splitMaster(master || " ", user ? user.salt : new Uint8Array(16), onKdf);
+      if (!user || !SC.equal(await SC.sha256(auth), user.authHash)) throw new SC.CryptoError("Wrong username or master password.");
+      const vaultKey = await SC.open(wrap, user.wrappedKey, SC.vaultKeyAad(user.username));
+      if (!vaultKey) throw new SC.CryptoError("The vault is damaged and cannot be unlocked.");
+      return this._open(user, vaultKey);
+    },
+    _open(user, vaultKey) { this.session = { user, key: vaultKey }; return this.session; },
+    lock() { if (this.session) { this.session.key.fill(0); this.session = null; } },
+    async list() {
+      const s = this.session; if (!s) throw new SC.CryptoError("The vault is locked.");
+      const rows = await DB.entries(s.user.id);
+      const out = [];
+      for (const r of rows) {
+        const pt = await SC.open(s.key, r.blob, SC.entryAad(s.user.id, r.id));
+        let d;
+        try { d = pt ? JSON.parse(SC.fromUtf8(pt)) : null; } catch (e) { d = null; }
+        out.push(Object.assign({ id: r.id, updated: r.updated }, d || { site: "(damaged entry)", username: "", password: "", notes: "" }));
+      }
+      return out.sort((a, b) => a.site.toLowerCase().localeCompare(b.site.toLowerCase()) || a.username.localeCompare(b.username));
+    },
+    async seal(e, userId = this.session.user.id) {
+      const data = SC.utf8(JSON.stringify({ site: e.site, username: e.username, password: e.password, notes: e.notes }));
+      return { id: e.id, userId, blob: await SC.seal(this.session.key, data, SC.entryAad(userId, e.id)), updated: now() };
+    },
+    async save(e) {
+      if (!e.site.trim()) throw new SC.CryptoError("Enter a website or app name.");
+      e.id = e.id || uid();
+      const rec = await this.seal(e);
+      await DB.putEntry(rec);
+      e.updated = rec.updated;
+      return e;
+    },
+    remove(id) { return DB.deleteEntry(id); },
+    async changeMaster(old, neu, onKdf) {
+      const u = this.session.user;
+      await this.login(u.username, old, onKdf);
+      SC.checkMasterPassword(neu);
+      const salt = SC.random(16);
+      const { auth, wrap } = await SC.splitMaster(neu, salt, onKdf);
+      Object.assign(u, { salt, authHash: await SC.sha256(auth), wrappedKey: await SC.seal(wrap, this.session.key, SC.vaultKeyAad(u.username)) });
+      await DB.putUser(u);
+    },
+    async exportBackup() {
+      const u = this.session.user, rows = await DB.entries(u.id), b = (x) => SC.b64encode(x);
+      return JSON.stringify({
+        format: "securecipher-vault-backup", version: 1, created: new Date().toISOString(), app: "SecureCipher web " + VERSION,
+        username: u.username, user_id: u.id, salt: b(u.salt), auth_hash: b(u.authHash), wrapped_key: b(u.wrappedKey),
+        entries: rows.map((r) => ({ id: r.id, blob: b(r.blob), updated: r.updated })),
+      }, null, 1);
+    },
+  };
+
+  function parseBackup(text) {
+    let j;
+    try { j = JSON.parse(text); } catch (e) { j = null; }
+    const d = (s) => (typeof s === "string" ? SC.b64decode(s) : null);
+    if (!j || j.format !== "securecipher-vault-backup" || j.version !== 1) throw new SC.CryptoError("This isn't a SecureCipher vault backup file.");
+    const out = { username: String(j.username), userId: String(j.user_id), salt: d(j.salt), authHash: d(j.auth_hash), wrappedKey: d(j.wrapped_key),
+      entries: (j.entries || []).map((e) => ({ id: String(e.id), blob: d(e.blob), updated: e.updated | 0 })) };
+    if (!out.salt || !out.authHash || !out.wrappedKey || out.entries.some((e) => !e.blob)) throw new SC.CryptoError("The backup file is damaged.");
+    return out;
+  }
+  async function unlockBackup(bk, master, onKdf) {
+    const { auth, wrap } = await SC.splitMaster(master, bk.salt, onKdf);
+    if (!SC.equal(await SC.sha256(auth), bk.authHash)) throw new SC.CryptoError("Wrong master password for this backup.");
+    const key = await SC.open(wrap, bk.wrappedKey, SC.vaultKeyAad(bk.username));
+    if (!key) throw new SC.CryptoError("The backup is damaged.");
+    return key;
+  }
+
+  // ================================================================ VAULT UI
+  const V = { list: [], current: null, dirty: false, failures: 0, lockedUntil: 0 };
+  const authProg = progress($("#authProg"));
+  bindSegmented($("#authMode"), (v) => { $("#unlockForm").classList.toggle("hidden", v !== "unlock"); $("#createForm").classList.toggle("hidden", v !== "create"); });
+
+  function strength(pw) {
+    if (!pw) return [0, ""];
+    let pool = 0;
+    if (/[a-z]/.test(pw)) pool += 26; if (/[A-Z]/.test(pw)) pool += 26; if (/\d/.test(pw)) pool += 10; if (/[^A-Za-z0-9]/.test(pw)) pool += 33;
+    let bits = Math.min(pw.length, new Set(pw).size * 2) * Math.log2(Math.max(pool, 2));
+    if (COMMON.has(pw.toLowerCase())) bits = 0;
+    for (const [lim, s, t] of [[28, 0, "Very weak"], [40, 1, "Weak"], [60, 2, "Fair"], [80, 3, "Strong"]]) if (bits < lim) return [s, t];
+    return [4, "Very strong"];
+  }
+  const COMMON = new Set(["password", "password1", "password123", "123456", "12345678", "123456789", "qwerty", "111111", "abc123",
+    "letmein", "iloveyou", "admin", "welcome", "monkey", "dragon", "qwertyuiop", "1234567890", "passw0rd"]);
+  function meter(el, pw) {
+    const [s, t] = strength(pw), cols = ["var(--danger)", "var(--danger)", "var(--warning)", "var(--success)", "var(--success)"];
+    const filled = pw ? Math.max(1, s) : 0;
+    $$("i", el).forEach((b, i) => (b.style.background = i < filled ? cols[s] : ""));
+    $("span", el).textContent = t;
+  }
+  function genPassword(len = 20) {
+    const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{};:,.?";
+    for (;;) {
+      const r = new Uint32Array(len); crypto.getRandomValues(r);
+      // rejection sampling keeps every character equally likely
+      let pw = "";
+      for (let i = 0; pw.length < len; i++) {
+        if (i >= len) { crypto.getRandomValues(r); i = 0; }
+        if (r[i] < Math.floor(0x100000000 / a.length) * a.length) pw += a[r[i] % a.length];
+      }
+      if (/[a-z]/.test(pw) && /[A-Z]/.test(pw) && /\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) return pw;
+    }
+  }
+  window.SC_genPassword = genPassword;
+  $("#cPw").oninput = () => meter($("#cMeter"), $("#cPw").value);
+
+  $("#unlockForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const msg = $("#unlockMsg"), wait = V.lockedUntil - Date.now();
+    if (wait > 0) return setStatus(msg, `Too many attempts. Try again in ${Math.ceil(wait / 1000)} s.`, "err");
+    const user = $("#uUser").value.trim(), pw = $("#uPw").value;
+    if (!user || !pw) return setStatus(msg, "Enter your username and master password.", "err");
+    setStatus(msg, "Unlocking…"); authProg.show();
+    try {
+      await busy([$("#unlockBtn"), $("#createBtn")], () => Vault.login(user, pw, (x) => authProg.set(x)));
+      V.failures = 0; setStatus(msg, ""); openVault();
+    } catch (err) {
+      V.failures++;
+      let t = errText(err);
+      if (V.failures >= 3) { const d = Math.min(2 ** (V.failures - 2), 60); V.lockedUntil = Date.now() + d * 1000; t += ` Wait ${d} s before trying again.`; }
+      setStatus(msg, t, "err"); $("#uPw").value = ""; $("#uPw").focus();
+    } finally { authProg.hide(); }
+  };
+  $("#createForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const msg = $("#createMsg"), user = $("#cUser").value.trim(), pw = $("#cPw").value, pw2 = $("#cPw2").value;
+    try {
+      if (!user) throw new SC.CryptoError("Choose a username.");
+      SC.checkMasterPassword(pw);
+      if (pw !== pw2) throw new SC.CryptoError("The two master passwords don't match.");
+    } catch (err) { return setStatus(msg, errText(err), "err"); }
+    setStatus(msg, "Creating…"); authProg.show();
+    try {
+      await busy([$("#unlockBtn"), $("#createBtn")], () => Vault.create(user, pw, (x) => authProg.set(x)));
+      setStatus(msg, ""); openVault();
+      toast("Vault created. Export a backup now and then (More ▾).", 4000);
+    } catch (err) { setStatus(msg, errText(err), "err"); }
+    finally { authProg.hide(); }
+  };
+  $("#restoreBtn").onclick = async () => {
+    const f = await pickFile(".json,application/json");
+    if (!f) return;
+    try {
+      const bk = parseBackup(await f.text());
+      if (await DB.userByName(bk.username))
+        throw new SC.CryptoError(`A vault named “${bk.username}” already exists on this device. Unlock it and use More ▾ → Import entries instead.`);
+      const pw = await promptPassword("Restore backup", `Enter the master password of “${bk.username}” to check the backup:`);
+      if (pw === null) return;
+      authProg.show();
+      const key = await unlockBackup(bk, pw, (x) => authProg.set(x));
+      for (const e of bk.entries) if (!await SC.open(key, e.blob, SC.entryAad(bk.userId, e.id))) throw new SC.CryptoError("The backup is damaged.");
+      const sameIds = /^[A-Za-z0-9_-]{16}$/.test(bk.userId);
+      if (sameIds) {
+        // a backup made by this web app: store it unchanged
+        const user = { id: bk.userId, username: bk.username, uname: bk.username.toLowerCase(), salt: bk.salt, authHash: bk.authHash, wrappedKey: bk.wrappedKey, created: now() };
+        await DB.putUser(user);
+        await DB.putEntries(bk.entries.map((e) => ({ id: e.id, userId: bk.userId, blob: e.blob, updated: e.updated })));
+      } else {
+        // from another source: same password, entries re-bound to new ids
+        const user = { id: uid(), username: bk.username, uname: bk.username.toLowerCase(), salt: bk.salt, authHash: bk.authHash, wrappedKey: bk.wrappedKey, created: now() };
+        Vault._open(user, key);
+        const recs = [];
+        for (const e of bk.entries) {
+          const d = JSON.parse(SC.fromUtf8(await SC.open(key, e.blob, SC.entryAad(bk.userId, e.id))));
+          recs.push(await Vault.seal(Object.assign(d, { id: uid() }), user.id));
+        }
+        Vault.lock();
+        await DB.putUser(user);
+        await DB.putEntries(recs);
+      }
+      authProg.hide();
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      info("Vault restored", `Restored “${bk.username}” with ${bk.entries.length} entr${bk.entries.length === 1 ? "y" : "ies"}. Unlock it with its master password.`);
+      $("#uUser").value = bk.username;
+    } catch (err) { authProg.hide(); info("Not restored", errText(err)); }
+  };
+
+  async function openVault() {
+    $("#vaultAuth").classList.add("hidden");
+    $("#vaultView").classList.remove("hidden");
+    $("#vaultWho").textContent = `${Vault.session.user.username}'s vault`;
+    ["#uPw", "#cPw", "#cPw2"].forEach((s) => ($(s).value = ""));
+    meter($("#cMeter"), "");
+    V.current = null; V.dirty = false; $("#vaultSearch").value = "";
+    lastActivity = Date.now();
+    await refreshList();
+    showEntry(undefined);
+  }
+  async function refreshList(selectId) {
+    V.list = await Vault.list();
+    const q = $("#vaultSearch").value.trim().toLowerCase(), ul = $("#entryList");
+    ul.innerHTML = "";
+    let shown = 0;
+    for (const e of V.list) {
+      if (q && !e.site.toLowerCase().includes(q) && !e.username.toLowerCase().includes(q)) continue;
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${esc(e.site)}</span>${e.username ? `<small>${esc(e.username)}</small>` : ""}`;
+      li.dataset.id = e.id;
+      li.classList.toggle("on", e.id === (selectId || (V.current && V.current.id)));
+      ul.appendChild(li); shown++;
+    }
+    const n = V.list.length;
+    $("#entryCount").textContent = `${n} entr${n === 1 ? "y" : "ies"}` + (q ? ` · ${shown} shown` : "");
+  }
+  $("#vaultSearch").oninput = () => refreshList();
+  async function confirmDiscard() { return !V.dirty || confirmDlg("Unsaved changes", "Discard the changes to this entry?", "Discard", true); }
+  $("#entryList").onclick = async (e) => {
+    const li = e.target.closest("li"); if (!li) return;
+    if (!await confirmDiscard()) return;
+    showEntry(V.list.find((x) => x.id === li.dataset.id));
+    refreshList();
+  };
+  function showEntry(e) {
+    const grid = $(".vaultgrid");
+    if (e === undefined) { V.current = null; grid.classList.remove("editing"); $("#entryDetail").classList.add("hidden"); $("#entryEmpty").classList.remove("hidden"); return; }
+    V.current = e;
+    $("#eSite").value = e ? e.site : ""; $("#eUser").value = e ? e.username : ""; $("#ePw").value = e ? e.password : "";
+    $("#eNotes").value = e ? e.notes || "" : "";
+    hideSecret($("#ePw")); meter($("#eMeter"), $("#ePw").value);
+    $("#entryTitle").textContent = e ? e.site : "New entry";
+    $("#entryUpdated").textContent = e && e.updated ? "Updated " + new Date(e.updated * 1000).toLocaleDateString() : "";
+    $("#eDelete").classList.toggle("hidden", !e);
+    V.dirty = false;
+    grid.classList.add("editing");
+    $("#entryDetail").classList.remove("hidden"); $("#entryEmpty").classList.add("hidden");
+  }
+  ["#eSite", "#eUser", "#ePw", "#eNotes"].forEach((s) => $(s).addEventListener("input", () => { V.dirty = true; }));
+  $("#ePw").addEventListener("input", () => meter($("#eMeter"), $("#ePw").value));
+  $("#newEntry").onclick = async () => { if (await confirmDiscard()) { showEntry(null); refreshList("-"); $("#eSite").focus(); } };
+  $("#entryBack").onclick = async () => { if (await confirmDiscard()) { showEntry(undefined); refreshList(); } };
+  $("#eGen").onclick = async () => {
+    if ($("#ePw").value && !await confirmDlg("Replace password?", "Replace the current password with a new random one?", "Replace")) return;
+    $("#ePw").value = genPassword(); showSecret($("#ePw")); meter($("#eMeter"), $("#ePw").value); V.dirty = true;
+  };
+  $("#ePwCopy").onclick = () => $("#ePw").value && copySecret($("#ePw").value, "Password copied");
+  $("#eUserCopy").onclick = () => $("#eUser").value && copySecret($("#eUser").value, "Username copied");
+  $("#eSave").onclick = async () => {
+    const e = Object.assign({}, V.current || {}, { site: $("#eSite").value.trim(), username: $("#eUser").value.trim(),
+      password: $("#ePw").value, notes: $("#eNotes").value });
+    try { const saved = await Vault.save(e); V.dirty = false; await refreshList(saved.id); showEntry(V.list.find((x) => x.id === saved.id)); toast("Saved"); }
+    catch (err) { info("Can't save", errText(err)); }
+  };
+  $("#eDelete").onclick = async () => {
+    if (!V.current || !await confirmDlg("Delete entry", `Delete “${V.current.site}” permanently?`, "Delete", true)) return;
+    await Vault.remove(V.current.id); V.dirty = false; showEntry(undefined); refreshList();
+  };
+  function lockVault(force = false) {
+    if (!Vault.session) return Promise.resolve(true);
+    const go_ = () => {
+      Vault.lock(); V.list = []; V.current = null; V.dirty = false;
+      $("#entryList").innerHTML = ""; ["#eSite", "#eUser", "#ePw", "#eNotes", "#vaultSearch"].forEach((s) => ($(s).value = ""));
+      $("#vaultView").classList.add("hidden"); $("#vaultAuth").classList.remove("hidden"); $("#vaultMenu").classList.add("hidden");
+      return true;
+    };
+    if (force || !V.dirty) return Promise.resolve(go_());
+    return confirmDlg("Unsaved changes", "Lock the vault and discard unsaved changes?", "Lock", true).then((ok) => ok && go_());
+  }
+  $("#lockBtn").onclick = () => lockVault();
+  $("#vaultMenuBtn").onclick = () => $("#vaultMenu").classList.toggle("hidden");
+  $("#vaultMenu").onclick = async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("#vaultMenu").classList.add("hidden");
+    const act = b.dataset.act;
+    if (act === "export") {
+      const name = `securecipher-vault-${Vault.session.user.username}-${new Date().toISOString().slice(0, 10)}.json`;
+      await Platform.saveFile(new Blob([await Vault.exportBackup()], { type: "application/json" }), name);
+      settings.set("lastBackup", String(Date.now()));
+      info("Backup saved", "The backup is encrypted with your master password. Keep a copy somewhere other than this device: you can restore it here, or on another phone or browser with SecureCipher.");
+    } else if (act === "import") {
+      const f = await pickFile(".json,application/json"); if (!f) return;
+      try {
+        const bk = parseBackup(await f.text());
+        const pw = await promptPassword("Import entries", `Enter the master password of the backup “${bk.username}”:`);
+        if (pw === null) return;
+        toast("Checking the backup…", 6000);
+        const key = await unlockBackup(bk, pw);
+        let n = 0;
+        for (const e of bk.entries) {
+          const pt = await SC.open(key, e.blob, SC.entryAad(bk.userId, e.id));
+          if (!pt) throw new SC.CryptoError("The backup is damaged.");
+          const d = JSON.parse(SC.fromUtf8(pt));
+          await Vault.save({ id: null, site: d.site || "(no name)", username: d.username || "", password: d.password || "", notes: d.notes || "" });
+          n++;
+        }
+        key.fill(0);
+        await refreshList();
+        info("Import complete", `Imported ${n} entr${n === 1 ? "y" : "ies"}.`);
+      } catch (err) { info("Import failed", errText(err)); }
+    } else if (act === "master") {
+      const v = await dialog({
+        title: "Change master password",
+        html: `<div class="secret"><input id="mOld" type="password" placeholder="Current master password"><button class="eye" type="button"></button></div>
+          <div class="secret"><input id="mNew" type="password" placeholder="New, at least ${SC.MIN_MASTER_LEN} characters"><button class="eye" type="button"></button></div>
+          <div class="secret"><input id="mNew2" type="password" placeholder="Repeat new password"><button class="eye" type="button"></button></div>`,
+        buttons: [["Cancel", "ghost", false], ["Change", "primary", "submit"]],
+      });
+      if (v !== "submit") return;
+      if ($("#mNew").value !== $("#mNew2").value) return info("Not changed", "The new passwords don't match.");
+      try { toast("Changing…", 6000); await Vault.changeMaster($("#mOld").value, $("#mNew").value); info("Master password changed", "Use the new master password from now on. Older backups still open with the old one."); }
+      catch (err) { info("Not changed", errText(err)); }
+    } else if (act === "delete") {
+      const u = Vault.session.user;
+      if (!await confirmDlg("Delete vault", `Permanently delete “${u.username}” and ALL its saved passwords from this device? This cannot be undone.`, "Delete everything", true)) return;
+      const pw = await promptPassword("Confirm", "Enter your master password to confirm:");
+      if (pw === null) return;
+      try { await Vault.login(u.username, pw); await DB.deleteUser(u.id); await lockVault(true); info("Vault deleted", "The vault and its entries were deleted from this device."); }
+      catch (err) { info("Not deleted", errText(err)); }
+    }
+  };
+
+  // auto-lock after inactivity (also counts time spent in another app)
+  let lastActivity = Date.now();
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach((t) => document.addEventListener(t, () => (lastActivity = Date.now()), { passive: true }));
+  function checkIdle() {
+    if (!Vault.session) return;
+    const mins = parseInt(settings.get("lock", "5"), 10);
+    if (mins > 0 && Date.now() - lastActivity > mins * 60000) { lockVault(true); toast("Vault locked after inactivity"); }
+  }
+  setInterval(checkIdle, 5000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkIdle(); });
+
+  // ================================================================ SETTINGS
+  $("#lockMin").value = settings.get("lock", "5");
+  $("#clipSec").value = settings.get("clip", "30");
+  $("#lockMin").onchange = (e) => settings.set("lock", e.target.value);
+  $("#clipSec").onchange = (e) => settings.set("clip", e.target.value);
+  $("#aboutTitle").textContent = `About SecureCipher ${VERSION}`;
+  $("#navVersion").textContent = `Version ${VERSION}`;
+  (async () => {
+    const note = $("#storageNote");
+    if (navigator.storage && navigator.storage.persisted) {
+      const p = await navigator.storage.persisted().catch(() => false);
+      note.textContent = p ? "✓ Vault storage is persistent: the browser won't clear it on its own."
+        : "The browser may clear app data if storage runs low or (on iPhone) if the app isn't used for a while. Install it to your home screen and export vault backups.";
+    }
+  })();
+  if (isHttp && !isNative) {
+    $("#downloadSelf").onclick = () => {
+      const a = document.createElement("a");
+      a.href = location.pathname.replace(/[^/]*$/, "") + "SecureCipher.html";
+      a.download = "SecureCipher.html"; document.body.appendChild(a); a.click(); a.remove();
+    };
+  } else $("#portableCard").classList.add("hidden");
+
+  // ================================================================ install / offline
+  if (isHttp && !isNative) {
+    const link = document.createElement("link");
+    link.rel = "manifest"; link.href = "manifest.webmanifest";
+    document.head.appendChild(link);
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    let deferred = null;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; $("#installCard").classList.remove("hidden"); });
+    $("#installBtn").onclick = async () => {
+      if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $("#installCard").classList.add("hidden"); }
+      else info("Add to Home Screen", "In Safari, tap the Share button, then “Add to Home Screen”.");
+    };
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      $("#installText").textContent = "On iPhone: tap Share, then “Add to Home Screen”. It then works offline like an app.";
+      $("#installBtn").textContent = "How?";
+      $("#installCard").classList.remove("hidden");
+    }
+  }
+
+  go(location.hash.slice(1) || "home");
+  // Android back button: close what's open, then go home; false lets the app close.
+  function back() {
+    if (dlg.open) { dlg.dispatchEvent(new Event("cancel")); return true; }
+    if (!$("#vaultMenu").classList.contains("hidden")) { $("#vaultMenu").classList.add("hidden"); return true; }
+    const cur = ($(".page.on") || {}).id;
+    if (cur === "page-vault" && $(".vaultgrid").classList.contains("editing")) { $("#entryBack").click(); return true; }
+    if (cur && cur !== "page-home") { go("home"); return true; }
+    return false;
+  }
+
+  window.SCApp = { Vault, DB, go, settings, Platform, back };
+  if (isNative) console.info("SecureCipher ready " + VERSION);
+})();
+</script>
+</body>
+</html>
