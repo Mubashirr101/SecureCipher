@@ -192,3 +192,42 @@ jobs:
           else
             echo "No release for $RELEASE_TAG yet; the release event will attach the file."
           fi
+
+  android-smoke:
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SecureCipher-android
+          path: out
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Install and launch on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install -r out/SecureCipher.apk
+            adb logcat -c
+            adb shell am start -W -n io.github.mubashirr101.securecipher/.MainActivity
+            sleep 15
+            adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui.xml
+            adb logcat -d > logcat.txt || true
+            grep -q "Welcome to SecureCipher" ui.xml || (echo "::error::app content did not render"; grep -i "chromium\|AndroidRuntime" logcat.txt | tail -40; exit 1)
+            if grep -E "CONSOLE.*(Uncaught|Refused|Error)" logcat.txt; then echo "::error::JavaScript errors in the app"; exit 1; fi
+            if grep -q "FATAL EXCEPTION" logcat.txt; then grep -A20 "FATAL EXCEPTION" logcat.txt; exit 1; fi
+            adb shell pidof io.github.mubashirr101.securecipher
+            echo "App launched and rendered on Android 14"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-smoke-logs
+          path: |
+            ui.xml
+            logcat.txt
