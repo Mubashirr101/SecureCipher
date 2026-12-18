@@ -711,7 +711,7 @@
         await DB.putUser(user);
         await DB.putEntries(bk.entries.map((e) => ({ id: e.id, userId: bk.userId, blob: e.blob, updated: e.updated })));
       } else {
-        // from the desktop app: same password, entries re-bound to new ids
+        // from another source: same password, entries re-bound to new ids
         const user = { id: uid(), username: bk.username, uname: bk.username.toLowerCase(), salt: bk.salt, authHash: bk.authHash, wrappedKey: bk.wrappedKey, created: now() };
         Vault._open(user, key);
         const recs = [];
@@ -820,7 +820,7 @@
       const name = `securecipher-vault-${Vault.session.user.username}-${new Date().toISOString().slice(0, 10)}.json`;
       await Platform.saveFile(new Blob([await Vault.exportBackup()], { type: "application/json" }), name);
       settings.set("lastBackup", String(Date.now()));
-      info("Backup saved", "The backup is encrypted with your master password. Keep a copy somewhere other than this device: you can restore it here, on another phone, or import it into the desktop app.");
+      info("Backup saved", "The backup is encrypted with your master password. Keep a copy somewhere other than this device: you can restore it here, or on another phone or browser with SecureCipher.");
     } else if (act === "import") {
       const f = await pickFile(".json,application/json"); if (!f) return;
       try {

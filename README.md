@@ -7,7 +7,7 @@ Hey there! 👋 Thanks for checking out **SecureCipher**! I'm *Mubashir Shaikh*,
 As a bit of a cybersecurity nut myself, I wanted to create a tool that prioritizes user privacy and security.
 With SecureCipher you can encrypt and decrypt text and files, hide messages inside images using steganography, and keep your passwords in an encrypted vault.
 
-Many similar tools are command-line based and aimed at Linux users. SecureCipher is a friendly desktop app for Windows, so that even less tech-savvy people can confidently protect their sensitive information.
+Many similar tools are command-line based and aimed at Linux users. SecureCipher is a friendly app for Windows, Android and any browser, so that even less tech-savvy people can confidently protect their sensitive information.
 Happy encrypting!! 🔒
 
 ## ⬇️ Download
@@ -16,6 +16,16 @@ Happy encrypting!! 🔒
 
 > The app isn't code-signed yet, so Windows SmartScreen may show "Windows protected your PC".
 > Click **More info → Run anyway**. Each release also has a `SecureCipher.exe.sha256` checksum.
+
+### 📱 On your phone
+
+| | |
+|---|---|
+| **Android app** | **[Download SecureCipher.apk](https://github.com/Mubashirr101/securecipher/releases/latest/download/SecureCipher.apk)**, open it and allow "install from this source". The app has **no internet permission**, so Android itself guarantees nothing leaves the phone. It also blocks screenshots. |
+| **Any phone or browser** | Open **[mubashirr101.github.io/SecureCipher](https://mubashirr101.github.io/SecureCipher/)** and choose *Add to Home Screen* / *Install*. After the first visit it works completely offline (iPhone included). |
+| **Portable, no install** | **[Download SecureCipher.html](https://github.com/Mubashirr101/securecipher/releases/latest/download/SecureCipher.html)**: the whole app in one file. Keep it on a USB stick or in your files and open it in any browser, even with no internet. |
+
+Text, files and hidden-image messages are interchangeable between the phone, web and Windows versions. The phone/web vault is stored on that device; use **More ▾ → Export backup** to keep an encrypted copy or move it to another phone.
 
 All releases: [Releases page](https://github.com/Mubashirr101/securecipher/releases).
 
@@ -98,7 +108,21 @@ pip install -r requirements-dev.txt
 QT_QPA_PLATFORM=offscreen python -m pytest tests
 ```
 
-`tests/test_core.py` covers the cryptography (round-trips, wrong keys, tampering, truncation, 1.x compatibility). `tests/test_ui.py` drives every page headlessly.
+`tests/test_core.py` covers the cryptography (round-trips, wrong keys, tampering, truncation, 1.x compatibility). `tests/test_ui.py` drives every page headlessly. `tests/test_web_compat.py` checks that the web app and the desktop app read each other's files (needs Node.js).
+
+The web app has a browser test that drives every feature in a phone-sized Chromium:
+
+```bash
+python web/build.py          # -> web/dist/ (index.html, SecureCipher.html, offline files)
+npm install --no-save playwright && npx playwright install chromium
+node web/tests/e2e.cjs
+```
+
+## Web and Android builds
+
+`web/src/` holds the phone-first web app: plain JavaScript using the browser's built-in WebCrypto (plus the MIT-licensed `scrypt-js`), with no frameworks and no network access. `web/build.py` (Python standard library only) inlines everything into a single HTML file whose Content-Security-Policy pins each script by hash and forbids all network connections.
+
+`android/` is a small native wrapper that serves that same file from inside the APK. CI builds it with Gradle, verifies the signature and that it requests no INTERNET permission, then launches it on an Android emulator to check that it starts cleanly. To build it yourself: run `python web/build.py`, copy `web/dist/index.html` to `android/app/build/webapp/`, then `gradle -p android assembleRelease` (Android SDK and JDK 17 required).
 
 ## Project layout
 
@@ -110,6 +134,8 @@ securecipher/
   resources/               icons and fonts
 packaging/                 PyInstaller spec and release notes
 tests/                     pytest suite
+web/                       phone/browser app (src/, build.py, tests/)
+android/                   Android wrapper for the web app
 ```
 
 ## 📄 License
