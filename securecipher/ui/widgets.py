@@ -222,26 +222,28 @@ class SecretField(QWidget):
 # ------------------------------------------------------------------ clipboard
 
 CLIPBOARD_CLEAR_SECONDS = 30
-_clip_timer = None
+_clip = {"timer": None, "value": None}
+
+
+def _clear_clipboard():
+    cb = QApplication.clipboard()
+    if _clip["value"] is not None and cb.text() == _clip["value"]:
+        cb.clear()
+    _clip["value"] = None
 
 
 def copy_secret(text: str, parent: QWidget = None, what: str = "Copied"):
-    """Copy to the clipboard and wipe it again after a while (if still ours)."""
+    """Copy to the clipboard and wipe it again after a while (if it still holds our text)."""
     from PySide6.QtCore import QSettings
-    global _clip_timer
-    cb = QApplication.clipboard()
-    cb.setText(text)
+    QApplication.clipboard().setText(text)
     secs = int(QSettings().value("clipboard_clear_seconds", CLIPBOARD_CLEAR_SECONDS))
     if secs > 0:
-        if _clip_timer is None:
-            _clip_timer = QTimer()
-            _clip_timer.setSingleShot(True)
-        try:
-            _clip_timer.timeout.disconnect()
-        except (RuntimeError, TypeError):
-            pass
-        _clip_timer.timeout.connect(lambda: cb.text() == text and cb.clear())
-        _clip_timer.start(secs * 1000)
+        if _clip["timer"] is None:
+            _clip["timer"] = QTimer()
+            _clip["timer"].setSingleShot(True)
+            _clip["timer"].timeout.connect(_clear_clipboard)
+        _clip["value"] = text
+        _clip["timer"].start(secs * 1000)
         toast(parent, f"{what}. The clipboard clears in {secs} s.")
     else:
         toast(parent, what)

@@ -208,6 +208,7 @@ class VaultView(QWidget):
         self.detail = Card()
         self.detail.add(hbox(self.detail_title, None, self.updated))
         self.detail.add(form)
+        self.detail.body.addStretch(1)
         self.detail.add(hbox(self.save_btn, None, self.delete_btn))
         self.empty = Card()
         self.empty.add(vbox(None, label("Select an entry, or click + New to add one.", "muted"), None))

@@ -17,7 +17,9 @@ import hmac
 import json
 import os
 import sqlite3
+import threading
 import time
+from functools import wraps
 
 from cryptography.exceptions import InvalidTag
 from cryptography.fernet import Fernet, InvalidToken
@@ -77,26 +79,40 @@ def check_master_password(password: str) -> None:
         raise CryptoError("The master password must not start or end with a space.")
 
 
+def _locked(fn):
+    """Serialize database access: slow key derivation runs on a worker thread."""
+    @wraps(fn)
+    def wrapper(self, *a, **k):
+        store = self if isinstance(self, VaultStore) else self.store
+        with store.lock:
+            return fn(self, *a, **k)
+    return wrapper
+
+
 class VaultStore:
     """The vault database. One file can hold several local accounts."""
 
     def __init__(self, path: str):
         self.path = path
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        self.db = sqlite3.connect(path)
+        self.lock = threading.RLock()
+        self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.executescript(_SCHEMA)
         self.db.execute("INSERT OR IGNORE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
         self.db.commit()
         _restrict_permissions(path)
 
+    @_locked
     def close(self):
         self.db.close()
 
+    @_locked
     def user_exists(self, username: str) -> bool:
         return self.db.execute("SELECT 1 FROM users WHERE username=?",
                                (username.strip(),)).fetchone() is not None
 
+    @_locked
     def create_user(self, username: str, master: str) -> "Session":
         username = username.strip()
         if not username:
@@ -114,6 +130,7 @@ class VaultStore:
         self.db.commit()
         return Session(self, cur.lastrowid, username, vault_key)
 
+    @_locked
     def login(self, username: str, master: str) -> "Session":
         row = self.db.execute("SELECT id, username, salt, auth_hash, wrapped_key FROM users "
                               "WHERE username=?", (username.strip(),)).fetchone()
@@ -128,6 +145,7 @@ class VaultStore:
             raise CryptoError("The vault is damaged and cannot be unlocked.") from None
         return Session(self, row[0], row[1], vault_key)
 
+    @_locked
     def change_master_password(self, session: "Session", old: str, new: str) -> None:
         self.login(session.username, old)  # verifies `old`
         check_master_password(new)
@@ -138,6 +156,7 @@ class VaultStore:
                         (salt, hashlib.sha256(auth).digest(), wrapped, session.user_id))
         self.db.commit()
 
+    @_locked
     def delete_user(self, session: "Session", master: str) -> None:
         self.login(session.username, master)
         self.db.execute("DELETE FROM entries WHERE user_id=?", (session.user_id,))
@@ -166,6 +185,7 @@ class Session:
         if self._key is None:
             raise CryptoError("The vault is locked.")
 
+    @_locked
     def entries(self):
         self._need_key()
         out = []
@@ -179,6 +199,7 @@ class Session:
         out.sort(key=lambda e: (e.site.lower(), e.username.lower()))
         return out
 
+    @_locked
     def save(self, entry: Entry) -> Entry:
         self._need_key()
         if not entry.site.strip():
@@ -201,6 +222,7 @@ class Session:
         entry.updated = now
         return entry
 
+    @_locked
     def delete(self, entry_id: int) -> None:
         self._need_key()
         self.store.db.execute("DELETE FROM entries WHERE id=? AND user_id=?", (entry_id, self.user_id))

@@ -2,6 +2,7 @@
 
 import os
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog,
     QLineEdit, QPlainTextEdit, QSpinBox, QStackedWidget, QWidget,
@@ -135,8 +136,10 @@ class TextPage(Page):
         rsa_opts = QWidget()
         grid = QGridLayout()
         grid.setHorizontalSpacing(24)
-        grid.addWidget(self.pub, 0, 0)
-        grid.addWidget(self.priv, 0, 1)
+        grid.addWidget(self.pub, 0, 0, Qt.AlignTop)
+        grid.addWidget(self.priv, 0, 1, Qt.AlignTop)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
         grid.setContentsMargins(0, 0, 0, 0)
         rsa_opts.setLayout(vbox(grid, hbox(button("Generate key pair…", slot=self._gen_pair), None)))
 

@@ -37,7 +37,7 @@ def capacity_chars(path: str) -> int:
     return max((img.width * img.height * 3) // 8 - 16, 0)
 
 
-def hide(src: str, message: str, dest: str, password: str = "") -> None:
+def hide(src: str, message: str, dest: str, password: str = "") -> str:
     if not message:
         raise CryptoError("Enter the message to hide.")
     payload = encrypt_text(message, password) if password else message
