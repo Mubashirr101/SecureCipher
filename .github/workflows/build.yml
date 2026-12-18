@@ -96,7 +96,7 @@ jobs:
         run: python web/build.py
       - name: Browser tests (phone emulation)
         run: |
-          npm install --no-save --no-package-lock playwright@1.49.1
+          npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
           node web/tests/e2e.cjs --shots web-shots
       - uses: actions/upload-artifact@v4
