@@ -8,6 +8,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Attach the builds to this existing release (e.g. v2.1.0)"
+        required: false
+        default: ""
 
 permissions:
   contents: write  # needed to publish releases on tags
@@ -68,11 +73,11 @@ jobs:
             dist/SecureCipher.exe.sha256
             smoke.png
       - name: Publish release
-        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || github.ref_name }}
         run: |
           tag="$RELEASE_TAG"
           if gh release view "$tag" >/dev/null 2>&1; then
@@ -119,10 +124,10 @@ jobs:
           git commit -q -m "Web app built from ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
       - name: Attach SecureCipher.html to the release
-        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || github.ref_name }}
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" web/dist/SecureCipher.html --clobber
@@ -155,8 +160,18 @@ jobs:
         run: |
           ks="$RUNNER_TEMP/release.jks"
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$ks"
-            pw="$KEYSTORE_PASSWORD"
+            clean=$(printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n\t')
+            pw=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d ' \r\n\t')
+            echo "::add-mask::$pw"
+            echo "ANDROID_KEYSTORE_B64: ${#KEYSTORE_B64} characters, ${#clean} without spaces/line breaks (expected 5744)"
+            echo "ANDROID_KEYSTORE_PASSWORD: ${#pw} characters (expected 48)"
+            if ! printf '%s' "$clean" | base64 -d > "$ks" 2>/dev/null; then
+              echo "::error::ANDROID_KEYSTORE_B64 is not valid base64: paste the entire contents of keystore-base64.txt"; exit 1
+            fi
+            if ! keytool -list -keystore "$ks" -storepass "$pw" -alias securecipher >/dev/null 2>&1; then
+              echo "::error::The keystore can't be opened with ANDROID_KEYSTORE_PASSWORD (or it isn't the SecureCipher key)"; exit 1
+            fi
+            keytool -list -v -keystore "$ks" -storepass "$pw" -alias securecipher 2>/dev/null | grep -E "Owner|SHA256:"
           else
             echo "::warning::No ANDROID_KEYSTORE_B64 secret: signing with a one-off key. Installing a later build will need an uninstall first."
             pw="$(openssl rand -hex 16)"
@@ -182,10 +197,10 @@ jobs:
           name: SecureCipher-android
           path: out
       - name: Attach the APK to the release
-        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name || github.ref_name }}
         run: |
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" out/SecureCipher.apk out/SecureCipher.apk.sha256 --clobber
