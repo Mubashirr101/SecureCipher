@@ -1,0 +1,80 @@
+name: Test, build and release
+
+on:
+  push:
+    branches: [v2]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write  # needed to publish releases on tags
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Qt system libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - run: pip install -r requirements-dev.txt
+      - name: Tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q tests
+
+  windows-exe:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Tests on Windows
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q tests
+      - name: Build SecureCipher.exe
+        run: pyinstaller --noconfirm packaging/SecureCipher.spec
+      - name: Smoke-test the executable
+        shell: pwsh
+        run: |
+          $env:SECURECIPHER_SMOKE_TEST = "$PWD\smoke.png"
+          $env:SECURECIPHER_DATA_DIR = "$env:RUNNER_TEMP\sc-data"
+          $p = Start-Process -FilePath dist\SecureCipher.exe -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "SecureCipher.exe smoke test failed ($($p.ExitCode))" }
+          if (-not (Test-Path smoke.png)) { throw "no screenshot produced" }
+          Write-Host "Smoke test passed"
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist\SecureCipher.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  SecureCipher.exe" | Out-File -Encoding ascii dist\SecureCipher.exe.sha256
+          Get-Content dist\SecureCipher.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SecureCipher-windows
+          path: |
+            dist/SecureCipher.exe
+            dist/SecureCipher.exe.sha256
+            smoke.png
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/SecureCipher.exe dist/SecureCipher.exe.sha256 --clobber
+          else
+            gh release create "$tag" dist/SecureCipher.exe dist/SecureCipher.exe.sha256 \
+              --title "SecureCipher ${tag#v}" --notes-file packaging/RELEASE_NOTES.md
+          fi

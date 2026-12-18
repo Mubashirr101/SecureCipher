@@ -26,3 +26,4 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+packaging/version_info.txt

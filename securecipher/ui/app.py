@@ -1,8 +1,9 @@
 """Main window and application entry point."""
 
+import os
 import sys
 
-from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtCore import QCoreApplication, Qt, QTimer
 from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton,
@@ -109,4 +110,17 @@ def main():
     win = MainWindow()
     win.resize(1240, 800)
     win.show()
+    smoke = os.environ.get("SECURECIPHER_SMOKE_TEST")
+    if smoke:
+        QTimer.singleShot(1500, lambda: _smoke_test(app, win, smoke))
     return app.exec()
+
+
+def _smoke_test(app, win, out_path):
+    """Used by CI on the packaged executable: check resources, save a screenshot, exit."""
+    missing = [n for n in ("app_icon.png", "shield_mask.png", "copy.png", "view.png", "hide.png",
+                           "fonts/Raleway-Regular.ttf") if not os.path.exists(resource_path(n))]
+    win.grab().save(out_path)
+    if missing:
+        print("missing resources:", missing, file=sys.stderr)
+    app.exit(1 if missing else 0)
