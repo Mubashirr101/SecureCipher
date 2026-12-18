@@ -929,4 +929,5 @@
   }
 
   window.SCApp = { Vault, DB, go, settings, Platform, back };
+  if (isNative) console.info("SecureCipher ready " + VERSION);
 })();
