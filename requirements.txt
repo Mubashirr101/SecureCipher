@@ -1,0 +1,6 @@
+# Python 3.11+
+PySide6>=6.5        # GUI (includes shiboken6)
+cryptography>=41.0  # Fernet: file encryption, password vault
+pycryptodome>=3.19  # AES (imported as Crypto)
+stegano>=0.11       # LSB image steganography
+Pillow>=10.0        # image handling for steganography
