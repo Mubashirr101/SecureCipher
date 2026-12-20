@@ -820,7 +820,7 @@
       const name = `securecipher-vault-${Vault.session.user.username}-${new Date().toISOString().slice(0, 10)}.json`;
       await Platform.saveFile(new Blob([await Vault.exportBackup()], { type: "application/json" }), name);
       settings.set("lastBackup", String(Date.now()));
-      info("Backup saved", "The backup is encrypted with your master password. Keep a copy somewhere other than this device: you can restore it here, or on another phone or browser with SecureCipher.");
+      info("Backup saved", "The backup is encrypted with your master password. Keep a copy somewhere other than this device: you can restore it here, on another phone, or in SecureCipher on your computer (Password vault → Restore from a backup).");
     } else if (act === "import") {
       const f = await pickFile(".json,application/json"); if (!f) return;
       try {
@@ -829,17 +829,27 @@
         if (pw === null) return;
         toast("Checking the backup…", 6000);
         const key = await unlockBackup(bk, pw);
-        let n = 0;
+        // decrypt everything first, so a damaged backup imports nothing
+        const items = [];
         for (const e of bk.entries) {
           const pt = await SC.open(key, e.blob, SC.entryAad(bk.userId, e.id));
-          if (!pt) throw new SC.CryptoError("The backup is damaged.");
+          if (!pt) throw new SC.CryptoError("The backup is damaged or was modified.");
           const d = JSON.parse(SC.fromUtf8(pt));
-          await Vault.save({ id: null, site: d.site || "(no name)", username: d.username || "", password: d.password || "", notes: d.notes || "" });
-          n++;
+          items.push({ id: null, site: String(d.site || "(no name)"), username: String(d.username || ""),
+            password: String(d.password || ""), notes: String(d.notes || "") });
         }
         key.fill(0);
+        // entries already in this vault (same site, username, password, notes) are skipped
+        const fp = (e) => JSON.stringify([e.site.trim().toLowerCase(), e.username, e.password, e.notes || ""]);
+        const have = new Set((await Vault.list()).map(fp));
+        let added = 0, skipped = 0;
+        for (const it of items) {
+          if (have.has(fp(it))) { skipped++; continue; }
+          await Vault.save(it); have.add(fp(it)); added++;
+        }
         await refreshList();
-        info("Import complete", `Imported ${n} entr${n === 1 ? "y" : "ies"}.`);
+        info("Import complete", `Added ${added} entr${added === 1 ? "y" : "ies"}` +
+          (skipped ? `; ${skipped} ${skipped === 1 ? "was" : "were"} already here.` : "."));
       } catch (err) { info("Import failed", errText(err)); }
     } else if (act === "master") {
       const v = await dialog({

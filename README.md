@@ -25,7 +25,7 @@ Happy encrypting!! 🔒
 | **Any phone or browser** | Open **[mubashirr101.github.io/SecureCipher](https://mubashirr101.github.io/SecureCipher/)** and choose *Add to Home Screen* / *Install*. After the first visit it works completely offline (iPhone included). |
 | **Portable, no install** | **[Download SecureCipher.html](https://github.com/Mubashirr101/securecipher/releases/latest/download/SecureCipher.html)**: the whole app in one file. Keep it on a USB stick or in your files and open it in any browser, even with no internet. |
 
-Text, files and hidden-image messages are interchangeable between the phone, web and Windows versions. The phone/web vault is stored on that device; use **More ▾ → Export backup** to keep an encrypted copy or move it to another phone.
+Text, files and hidden-image messages are interchangeable between the phone, web and Windows versions. Each device keeps its own vault. To move or sync it, use **More → Export backup** on one device (phone or PC), then on the other choose **Restore from a backup** on the vault's unlock screen, or **More → Import entries from a backup** to merge it into a vault you already have there. Backups stay encrypted with your master password, and entries already in the vault are skipped, so importing again never creates duplicates.
 
 All releases: [Releases page](https://github.com/Mubashirr101/securecipher/releases).
 
@@ -36,7 +36,7 @@ All releases: [Releases page](https://github.com/Mubashirr101/securecipher/relea
 | **Text encryption** | AES-256-GCM with a passphrase or a generated key; RSA public-key encryption with signatures; the classic Vigenère cipher for learning |
 | **File encryption** | Files of any size, drag & drop, progress bar. Wrong keys and tampering are detected; nothing is overwritten or deleted without asking |
 | **Steganography** | Hide a message inside an image, optionally encrypted with a password |
-| **Password vault** | Encrypted vault with a master password, search, notes, password generator, strength meter, auto-lock and clipboard auto-clear |
+| **Password vault** | Encrypted vault with a master password, search, notes, password generator, strength meter, auto-lock, clipboard auto-clear, and encrypted backups you can move between PC and phone |
 | **Themes** | Dark and light |
 
 Everything runs locally: nothing is ever sent over the internet.

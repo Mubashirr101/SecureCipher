@@ -380,3 +380,60 @@ def test_strength_and_generator():
     assert password_strength("password")[0] == 0
     assert password_strength("aaaaaaaaaaaaaaaa")[0] <= 1
     assert password_strength(generate_password())[0] == 4
+
+
+def test_vault_backup_buttons(qapp, window, dialogs, monkeypatch, tmp_path):
+    """Export, merge-import and restore from the vault screens, with the file dialogs stubbed."""
+    import json
+    from pathlib import Path
+    from securecipher.core import keys
+    from securecipher.ui.pages import vault_page
+    p = window.pages[4]
+    a, v = p.auth, p.view
+    a.new_user.setText("backup-user")
+    a.new_pw.setText("backup master pw")
+    a.new_pw2.setText("backup master pw")
+    a.create()
+    settle(qapp)
+    v.new_entry()
+    v.site.setText("example.org")
+    v.password.setText("s3cret")
+    v.save()
+
+    out = tmp_path / "backup.json"
+    monkeypatch.setattr(vault_page.QFileDialog, "getSaveFileName", lambda *a, **k: (str(out), ""))
+    v.export_backup()
+    assert dialogs[-1][1] == "Backup saved"
+    assert json.loads(out.read_text())["username"] == "backup-user" and "s3cret" not in out.read_text()
+
+    # merge the phone-made fixture (real scrypt cost), twice: no duplicates the second time
+    fixture = Path(__file__).parent / "fixtures" / "web_vault_backup.json"
+    monkeypatch.setattr(vault_page.QFileDialog, "getOpenFileName", lambda *a, **k: (str(fixture), ""))
+    monkeypatch.setattr(vault_page, "_ask_password", lambda *a: "fixture master password")
+    monkeypatch.setattr(keys, "SCRYPT_N", 2 ** 17)
+    v.import_backup()
+    settle(qapp)
+    assert dialogs[-1][1:] == ("Import complete", "Added 2 entries.")
+    v.import_backup()
+    settle(qapp)
+    assert dialogs[-1][2] == "Added 0 entries; 2 were already here."
+    assert v.list.count() == 3
+
+    # restore the phone vault as its own account from the unlock screen
+    p.lock(force=True)
+    a.restore()
+    settle(qapp)
+    assert dialogs[-1][1] == "Vault restored" and a.user.text() == "Mubashir Phone"
+    a.pw.setText("fixture master password")
+    a.unlock()
+    settle(qapp)
+    assert {e.site for e in p.session.entries()} == {"github.com", "bank"}
+    # restoring the same backup again is refused
+    p.lock(force=True)
+    a.restore()
+    assert dialogs[-1][1] == "Not restored" and "already exists" in dialogs[-1][2]
+    # a file that isn't a backup
+    monkeypatch.setattr(vault_page.QFileDialog, "getOpenFileName", lambda *a, **k: (str(out.with_suffix(".txt")), ""))
+    out.with_suffix(".txt").write_text("hello")
+    a.restore()
+    assert dialogs[-1][1] == "Can't open the backup"

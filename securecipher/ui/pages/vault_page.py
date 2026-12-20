@@ -1,5 +1,6 @@
 """Password vault: unlock screen and the vault itself."""
 
+import os
 import time
 
 from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QTimer
@@ -16,6 +17,29 @@ from ..widgets import (
 )
 
 AUTO_LOCK_MINUTES = 5
+BACKUP_FILTER = "SecureCipher vault backup (*.json);;All files (*)"
+
+
+def _ask_password(parent, title, text):
+    """Masked password prompt; returns None if cancelled."""
+    from PySide6.QtWidgets import QInputDialog
+    pw, ok = QInputDialog.getText(parent, title, text, QLineEdit.Password)
+    return pw if ok else None
+
+
+def _read_backup(parent):
+    """Let the user pick a backup file; returns a parsed vault.Backup or None."""
+    path, _ = QFileDialog.getOpenFileName(parent, "Choose a vault backup", "", BACKUP_FILTER)
+    if not path:
+        return None
+    try:
+        with open(path, "rb") as f:
+            return vault.Backup.parse(f.read(vault.MAX_BACKUP_BYTES + 1))
+    except OSError as e:
+        error(parent, "Can't open the backup", describe_error(e))
+    except CryptoError as e:
+        error(parent, "Can't open the backup", str(e))
+    return None
 
 
 class ActivityWatcher(QObject):
@@ -76,11 +100,39 @@ class AuthView(QWidget):
                                       "password and stored only on this computer.")
         card.setFixedWidth(460)
         card.add(tabs)
+        self.restore_btn = button("Restore from a backup…", "ghost", self.restore,
+                                  tooltip="Add a vault exported from SecureCipher on a phone or another computer")
+        card.add(hbox(None, self.restore_btn, None))
         self.setLayout(vbox(20, hbox(None, card, None), None))
 
     def _busy(self, on):
         for w in (self.unlock_btn, self.create_btn):
             w.setEnabled(not on)
+
+    def restore(self):
+        b = _read_backup(self)
+        if b is None:
+            return
+        store = self.page.store
+        if store.user_exists(b.username):
+            return error(self, "Not restored",
+                         f"A vault named “{b.username}” already exists on this computer. Unlock it and "
+                         "use More → Import entries from a backup to add the backup's passwords to it.")
+        pw = _ask_password(self, "Restore backup",
+                           f"Enter the master password of “{b.username}” (the one used where the backup was made):")
+        if pw is None:
+            return
+
+        def done(n):
+            self.user.setText(b.username)
+            self.pw.edit.setFocus()
+            info(self, "Vault restored",
+                 f"Restored “{b.username}” with {n} entr{'y' if n == 1 else 'ies'}. "
+                 "Unlock it with the same master password.")
+
+        run_task(lambda: store.restore_backup(b, pw), done,
+                 lambda e: error(self, "Not restored", describe_error(e)),
+                 busy_widgets=(self.unlock_btn, self.create_btn, self.restore_btn))
 
     def unlock(self):
         remaining = self.locked_until - time.monotonic()
@@ -156,6 +208,9 @@ class VaultView(QWidget):
         self.search.textChanged.connect(self.refresh_list)
         more = button("More ▾", "ghost")
         menu = QMenu(more)
+        menu.addAction("Export backup…", self.export_backup)
+        menu.addAction("Import entries from a backup…", self.import_backup)
+        menu.addSeparator()
         menu.addAction("Change master password…", self.change_master)
         menu.addAction("Import from SecureCipher 1.x…", self.import_v1)
         menu.addSeparator()
@@ -339,6 +394,50 @@ class VaultView(QWidget):
         self.current = None
         self.refresh_list()
         self.right.setCurrentWidget(self.empty)
+
+    # ---------------------------------------------------------- backups
+    def export_backup(self):
+        name = f"securecipher-vault-{self.session.username}-{time.strftime('%Y-%m-%d')}.json"
+        name = "".join(c if c.isalnum() or c in "-_." else "_" for c in name)
+        path, _ = QFileDialog.getSaveFileName(self, "Export vault backup", name, BACKUP_FILTER)
+        if not path:
+            return
+        tmp = path + ".tmp"
+        try:
+            data = self.session.export_backup()
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(data)
+            os.replace(tmp, path)
+        except (OSError, CryptoError) as e:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            return error(self, "Backup not saved", describe_error(e))
+        info(self, "Backup saved",
+             "The backup is encrypted with your master password. Keep a copy somewhere other than this "
+             "computer. To use your passwords on your phone, open SecureCipher there and choose "
+             "Restore from a backup (or More → Import entries if you already have a vault there).")
+
+    def import_backup(self):
+        b = _read_backup(self)
+        if b is None:
+            return
+        pw = _ask_password(self, "Import entries",
+                           f"Enter the master password of the backup “{b.username}”:")
+        if pw is None:
+            return
+        session = self.session
+
+        def done(result):
+            added, skipped = result
+            self.refresh_list()
+            info(self, "Import complete",
+                 f"Added {added} entr{'y' if added == 1 else 'ies'}"
+                 + (f"; {skipped} {'was' if skipped == 1 else 'were'} already here." if skipped else "."))
+
+        run_task(lambda: session.import_backup(b, pw), done,
+                 lambda e: error(self, "Import failed", describe_error(e)))
 
     # ---------------------------------------------------------- account
     def change_master(self):

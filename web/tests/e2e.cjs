@@ -214,6 +214,40 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
   await page.waitForSelector("#vaultView:not(.hidden)", { timeout: 60000 });
   check(await page.locator("#entryList li").count() === 2, "restored vault has both entries");
 
+  console.log("Backups from the desktop app");
+  const desktopBackup = path.join(__dirname, "..", "..", "tests", "fixtures", "desktop_vault_backup.json");
+  const importDesktop = async () => {
+    await page.click("#vaultMenuBtn");
+    const [fc2] = await Promise.all([page.waitForEvent("filechooser"), page.click('#vaultMenu [data-act="import"]')]);
+    await fc2.setFiles(desktopBackup);
+    await page.fill("#dlgPw", "fixture master password");
+    await page.click('#dlgBtns button[value="submit"]');
+    await page.waitForFunction(() => /Import/.test(document.querySelector("#dlgTitle").textContent) && document.querySelector("#dlg").open
+      && !document.querySelector("#dlgPw"), null, { timeout: 60000 });
+    const msg = await page.textContent("#dlgBody");
+    await page.click("#dlgBtns button");
+    return msg;
+  };
+  check(/Added 2 entries\./.test(await importDesktop()), "imports a desktop backup into this vault");
+  check(/Added 0 entries; 2 were already here/.test(await importDesktop()), "importing it again adds no duplicates");
+  check(await page.locator("#entryList li").count() === 4, "vault now has its own and the desktop entries");
+
+  await page.click("#lockBtn");
+  const [fc3] = await Promise.all([page.waitForEvent("filechooser"), page.click("#restoreBtn")]);
+  await fc3.setFiles(desktopBackup);
+  await page.fill("#dlgPw", "fixture master password");
+  await page.click('#dlgBtns button[value="submit"]');
+  await page.waitForFunction(() => /restored/i.test(document.querySelector("#dlgTitle").textContent), null, { timeout: 60000 });
+  await page.click("#dlgBtns button");
+  check(await page.inputValue("#uUser") === "Mubashir PC", "desktop backup restored as its own vault");
+  await page.fill("#uPw", "fixture master password");
+  await page.click("#unlockBtn");
+  await page.waitForSelector("#vaultView:not(.hidden)", { timeout: 60000 });
+  await page.locator("#entryList li", { hasText: "github.com" }).click();
+  check(await page.inputValue("#ePw") === "PC-made ✓ password" && await page.inputValue("#eNotes") === "from the desktop app",
+    "desktop entries open on the phone with the same master password");
+  await page.click("#entryBack");
+
   console.log("Settings & theme");
   await page.click('#settingsBtn');
   await page.click('#themeSeg [data-v="light"]');

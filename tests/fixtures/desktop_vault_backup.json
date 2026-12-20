@@ -1,0 +1,23 @@
+{
+ "format": "securecipher-vault-backup",
+ "version": 1,
+ "created": "2026-12-20T14:14:51Z",
+ "app": "SecureCipher desktop 2.1.0",
+ "username": "Mubashir PC",
+ "user_id": "1",
+ "salt": "vBKabqMcPpwEBKjjHDxp9A==",
+ "auth_hash": "Nm3BQUfHU76RNY2pbmqer0YK4oGzdwlUbHyXtnInYZ8=",
+ "wrapped_key": "xUYAgqXg0xYqwCDbOkP9e0Ym4NlSg44Tdz7+Fcy9u09vvTgeXEsMrCgR5n4kknPRHYR9EEPBYpSOBDKd",
+ "entries": [
+  {
+   "id": "1",
+   "blob": "Eiz0t810TVhNi9zaOHZw82DWBfOXAZwngpa9P5MU/iEWig8FnLeif8ACf9/E0bK8XJ7Hn9o7wUx0U05e8lj9sghYNtwzu3IVqBnxn+8MhmFpQn5ggyBVuCNebrM062dF3NtYOf88ahRIcd8jwMHbABPJ7SX9wdu8np/tXgh1NW28WAR5sIpyddadmm1KDwCbpQ4=",
+   "updated": 1797776091
+  },
+  {
+   "id": "2",
+   "blob": "dvc+k/6sNBGkGkLBYWdRVgwYuXWd/f27yhZS3bgp6bfjSXaTwXuSPb/TMtT/zFhG/r+a+/kENAnk607FW4HvonxbHAMNgGFMTojOyYeEry4qA/rvn4fUFR9+JKdq9eU4EFVxDTPbZmTZ",
+   "updated": 1797776091
+  }
+ ]
+}

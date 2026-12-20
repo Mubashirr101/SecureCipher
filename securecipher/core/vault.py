@@ -12,6 +12,7 @@ So the database file alone reveals nothing but usernames and entry counts,
 and changing the master password only re-wraps the vault key.
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -30,6 +31,9 @@ from .keys import derive_key, new_salt
 
 MIN_MASTER_LEN = 10
 SCHEMA_VERSION = 2
+BACKUP_FORMAT = "securecipher-vault-backup"
+BACKUP_VERSION = 1
+MAX_BACKUP_BYTES = 64 * 1024 * 1024
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
@@ -157,6 +161,29 @@ class VaultStore:
         self.db.commit()
 
     @_locked
+    def restore_backup(self, backup: "Backup", master: str) -> int:
+        """Add the backup's account to this computer, keeping its master password.
+
+        Returns the number of entries restored.
+        """
+        if self.user_exists(backup.username):
+            raise CryptoError(f"A vault named “{backup.username}” already exists on this computer. "
+                              "Unlock it and use More → Import entries from a backup instead.")
+        key, items = backup.unlock(master)
+        cur = self.db.execute(
+            "INSERT INTO users (username, salt, auth_hash, wrapped_key, created) VALUES (?,?,?,?,?)",
+            (backup.username, backup.salt, backup.auth_hash, backup.wrapped_key, int(time.time())))
+        user_id = cur.lastrowid
+        for data, updated in items:
+            # Entry ids differ between devices and the ciphertext is bound to them: re-encrypt.
+            eid = self.db.execute("INSERT INTO entries (user_id, blob, updated) VALUES (?, x'', ?)",
+                                  (user_id, updated)).lastrowid
+            self.db.execute("UPDATE entries SET blob=? WHERE id=?",
+                            (_seal(key, _entry_json(data), f"entry:{user_id}:{eid}".encode()), eid))
+        self.db.commit()
+        return len(items)
+
+    @_locked
     def delete_user(self, session: "Session", master: str) -> None:
         self.login(session.username, master)
         self.db.execute("DELETE FROM entries WHERE user_id=?", (session.user_id,))
@@ -227,6 +254,113 @@ class Session:
         self._need_key()
         self.store.db.execute("DELETE FROM entries WHERE id=? AND user_id=?", (entry_id, self.user_id))
         self.store.db.commit()
+
+    @_locked
+    def export_backup(self) -> str:
+        """The whole account as an encrypted backup (JSON), readable by the phone/web app.
+
+        Everything stays encrypted exactly as in the database; opening the backup
+        needs this account's master password.
+        """
+        self._need_key()
+        from .. import __version__
+        salt, auth_hash, wrapped = self.store.db.execute(
+            "SELECT salt, auth_hash, wrapped_key FROM users WHERE id=?", (self.user_id,)).fetchone()
+        b64 = lambda b: base64.b64encode(b).decode()
+        entries = [{"id": str(eid), "blob": b64(blob), "updated": updated}
+                   for eid, blob, updated in self.store.db.execute(
+                       "SELECT id, blob, updated FROM entries WHERE user_id=? ORDER BY id", (self.user_id,))]
+        return json.dumps({
+            "format": BACKUP_FORMAT, "version": BACKUP_VERSION,
+            "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "app": f"SecureCipher desktop {__version__}",
+            "username": self.username, "user_id": str(self.user_id),
+            "salt": b64(salt), "auth_hash": b64(auth_hash), "wrapped_key": b64(wrapped),
+            "entries": entries,
+        }, indent=1)
+
+    def import_backup(self, backup: "Backup", master: str):
+        """Merge a backup's entries into this vault.
+
+        `master` is the master password of the backup's account. Entries that are
+        already here (same site, username, password and notes) are skipped, so
+        importing the same backup twice adds nothing. Returns (added, skipped).
+        """
+        _key, items = backup.unlock(master)
+        have = {_fingerprint(e.site, e.username, e.password, e.notes) for e in self.entries()}
+        added = skipped = 0
+        for data, _updated in items:
+            fp = _fingerprint(data["site"], data["username"], data["password"], data["notes"])
+            if fp in have:
+                skipped += 1
+                continue
+            self.save(Entry(None, data["site"] or "(no name)", data["username"], data["password"], data["notes"]))
+            have.add(fp)
+            added += 1
+        return added, skipped
+
+
+def _entry_json(d: dict) -> bytes:
+    return json.dumps({"site": d["site"], "username": d["username"],
+                       "password": d["password"], "notes": d["notes"]}).encode()
+
+
+def _fingerprint(site, username, password, notes):
+    return (site.strip().lower(), username, password, notes or "")
+
+
+class Backup:
+    """A vault backup file made by the desktop or phone/web app (still encrypted)."""
+
+    def __init__(self, username, user_id, salt, auth_hash, wrapped_key, entries):
+        self.username, self.user_id = username, user_id
+        self.salt, self.auth_hash, self.wrapped_key = salt, auth_hash, wrapped_key
+        self.entries = entries  # [(entry id as text, blob, updated)]
+
+    @classmethod
+    def parse(cls, raw) -> "Backup":
+        if isinstance(raw, str):
+            raw = raw.encode()
+        if len(raw) > MAX_BACKUP_BYTES:
+            raise CryptoError("This file is too large to be a SecureCipher vault backup.")
+        bad = CryptoError("This isn't a SecureCipher vault backup file.")
+        try:
+            j = json.loads(raw)
+        except ValueError:
+            raise bad from None
+        if not isinstance(j, dict) or j.get("format") != BACKUP_FORMAT:
+            raise bad
+        if j.get("version") != BACKUP_VERSION:
+            raise CryptoError("This backup was made by a newer version of SecureCipher. Update the app to open it.")
+        try:
+            d = lambda s: base64.b64decode(s, validate=True)
+            username = str(j["username"]).strip()
+            entries = [(str(e["id"]), d(e["blob"]), int(e.get("updated", 0))) for e in j["entries"]]
+            b = cls(username, str(j["user_id"]), d(j["salt"]), d(j["auth_hash"]), d(j["wrapped_key"]), entries)
+        except (KeyError, TypeError, ValueError):
+            raise CryptoError("The backup file is damaged.") from None
+        if not username or len(b.salt) != 16 or len(b.auth_hash) != 32 or any(len(e[1]) < 28 for e in entries):
+            raise CryptoError("The backup file is damaged.")
+        return b
+
+    def unlock(self, master: str):
+        """Check the master password and decrypt everything: (vault key, [(entry dict, updated)])."""
+        auth, wrap = _split(master or " ", self.salt)
+        if not hmac.compare_digest(hashlib.sha256(auth).digest(), self.auth_hash):
+            raise CryptoError(f"Wrong master password for the backup of “{self.username}”.")
+        try:
+            key = _open(wrap, self.wrapped_key, b"vault-key:" + self.username.lower().encode())
+        except InvalidTag:
+            raise CryptoError("The backup file is damaged.") from None
+        items = []
+        for eid, blob, updated in self.entries:
+            try:
+                d = json.loads(_open(key, blob, f"entry:{self.user_id}:{eid}".encode()))
+                items.append(({"site": str(d["site"]), "username": str(d.get("username", "")),
+                               "password": str(d.get("password", "")), "notes": str(d.get("notes", ""))}, updated))
+            except (InvalidTag, ValueError, KeyError, TypeError):
+                raise CryptoError("The backup file is damaged or was modified.") from None
+        return key, items
 
 
 def import_v1(session: Session, db_path: str, key_path: str, username: str, password: str) -> int:

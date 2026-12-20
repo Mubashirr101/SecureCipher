@@ -1,0 +1,23 @@
+{
+ "format": "securecipher-vault-backup",
+ "version": 1,
+ "created": "2026-12-20T14:15:02.126Z",
+ "app": "SecureCipher web 2.1.0",
+ "username": "Mubashir Phone",
+ "user_id": "xieWbE6r3QN609lG",
+ "salt": "+dKMVxCrOMt08QyE26HWZA==",
+ "auth_hash": "mqO4/uyRZjgQ538CXNnPcEa2vY57eKRdAAVDJTDQPbs=",
+ "wrapped_key": "WjnEHSE3a+EqHdPsG8whfYKNzqUwy0M1SCIRyuSP62NGjxum21jWxwHn9BLSeKJ71gc+hEWBOYHLw82H",
+ "entries": [
+  {
+   "id": "uPj27yxAoNV3enN-",
+   "blob": "6nwkVtn+wnidXMpbMjPhb8xKxMljth0UriGIbEuATYDPQXHrW/eddVjudXvQWLUxtkiBIylXYtlN7mjM+ZAUiCWk4jka3Ut330IFul0MmB/M5b8=",
+   "updated": 1797776102
+  },
+  {
+   "id": "umvhXqWrwjg7jSC5",
+   "blob": "sCOa8bP4jBO/SRClpFKI40Znyu+Hu2rbZQ6PPRN2iynDjScJFUzWRe5Jd7yu3AhBhX1vOEAt0kS6iNhkYS3UrtRqa+ca1EjJVcc96NZ7csylH8AuMZKlsSh2r1E9SAuZ9wKTGKpiZi4kCKwH6CE4aXMYka/01pobwLWH/MJcvoXfU6V1v0pAZAX04aPb6g==",
+   "updated": 1797776102
+  }
+ ]
+}
