@@ -45,9 +45,14 @@ class BioVault {
         if (Build.VERSION.SDK_INT < 29) return "unsupported";
         BiometricManager bm = activity.getSystemService(BiometricManager.class);
         if (bm == null) return "unsupported";
-        int r = Build.VERSION.SDK_INT >= 30
-                ? bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
-                : bm.canAuthenticate();
+        int r;
+        try {
+            r = Build.VERSION.SDK_INT >= 30
+                    ? bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                    : bm.canAuthenticate();
+        } catch (RuntimeException e) {
+            return "unsupported";
+        }
         if (r == BiometricManager.BIOMETRIC_SUCCESS) return "ok";
         if (r == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) return "none";
         return "unsupported";

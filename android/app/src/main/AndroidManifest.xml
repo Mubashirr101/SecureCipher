@@ -3,6 +3,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Camera: only for scanning QR codes of keys, asked for the first time you scan. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Fingerprint / face unlock of the vault (granted automatically, no prompt). -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:allowBackup="false"

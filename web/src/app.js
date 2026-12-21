@@ -42,7 +42,7 @@
       shareText: async (t) => N.shareText(t),
       copy: async (t) => N.copy(t),
       paste: async () => N.paste(),
-      bioStatus: () => (N.bioStatus ? N.bioStatus() : "unsupported"),
+      bioStatus: () => { try { return N.bioStatus ? N.bioStatus() : "unsupported"; } catch (e) { return "unsupported"; } },
       bioEnroll: (userId, keyB64) => request("bioEnroll", userId, keyB64),
       bioUnlock: (userId, blobB64) => request("bioUnlock", userId, blobB64),
       bioForget: (userId) => N.bioForget && N.bioForget(userId),
