@@ -1,0 +1,30 @@
+# Dependabot: weekly pull requests for outdated or vulnerable dependencies.
+# Security alerts and security updates are also turned on in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: pip            # requirements.txt, requirements-dev.txt
+    directory: /
+    target-branch: v2
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: gradle         # the Android app
+    directory: /android
+    target-branch: v2
+    schedule:
+      interval: weekly
+    groups:
+      android:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions # .github/workflows
+    directory: /
+    target-branch: v2
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
