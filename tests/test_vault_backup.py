@@ -97,3 +97,20 @@ def test_reads_backup_made_by_the_phone_app(tmp_path, monkeypatch):
     assert store.restore_backup(b, "fixture master password") == 2
     s = store.login(b.username, "fixture master password")
     assert ("github.com", "mubashir", "Ph0ne-made ✓ password", "2FA codes in the drawer") in _rows(s)
+
+
+def test_health_report():
+    from types import SimpleNamespace as E
+    from securecipher.core.health import health_report
+    now = 1_800_000_000
+    entries = [E(id=1, password="hunter2", updated=now), E(id=2, password="Xk9#mPq2$vL8&nR4", updated=now),
+               E(id=3, password="Xk9#mPq2$vL8&nR4", updated=now), E(id=4, password="", updated=now),
+               E(id=5, password="Zr7!tW3@hY6^bN1*", updated=now - 400 * 86400),
+               E(id=6, password="password", updated=now)]
+    r = health_report(entries, now)
+    assert r["weak"] == [1, 6]
+    assert r["reused"] == [[2, 3]]
+    assert r["old"] == [5]
+    assert r["empty"] == [4]
+    assert r["issues"] == {1: ["weak"], 6: ["weak"], 2: ["reused"], 3: ["reused"], 5: ["old"], 4: ["empty"]}
+    assert health_report([], now)["issues"] == {}

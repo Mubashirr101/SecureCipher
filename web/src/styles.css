@@ -168,3 +168,6 @@ canvas.qr { width: min(300px, 70vw); height: auto; image-rendering: pixelated; b
 #toast.show { opacity: 1; transform: translateX(-50%); }
 @media (min-width: 900px) { #toast { bottom: 30px; left: calc(50% + 110px); } }
 #dlgBtns { flex-wrap: wrap; }
+#dlgBody p.ok { color: var(--success); }
+.entries.health { max-height: 46vh; overflow: auto; margin: 4px 0 0; }
+.entries.health li small.warn { margin: 2px 0 0; font-size: .8rem; color: var(--warning); }

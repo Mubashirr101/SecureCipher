@@ -211,6 +211,7 @@ class VaultView(QWidget):
         menu.addAction("Export backup…", self.export_backup)
         menu.addAction("Import entries from a backup…", self.import_backup)
         menu.addAction("Import from another password manager (CSV)…", self.import_csv)
+        menu.addAction("Check password health…", self.check_health)
         menu.addSeparator()
         menu.addAction("Change master password…", self.change_master)
         menu.addAction("Import from SecureCipher 1.x…", self.import_v1)
@@ -487,6 +488,71 @@ class VaultView(QWidget):
 
         run_task(lambda: session.add_entries(entries), done,
                  lambda e: error(self, "Import failed", describe_error(e)))
+
+    # ---------------------------------------------------------- health
+    def health_dialog(self):
+        """Build the password health report dialog (not shown)."""
+        from ...core.health import OLD_AFTER_DAYS, health_report
+        entries = self.session.entries()
+        r = health_report(entries)
+        by_id = {e.id: e for e in entries}
+        reuse_count = {i: len(g) for g in r["reused"] for i in g}
+        words = {"weak": "Weak password", "old": f"Not changed in over {OLD_AFTER_DAYS // 365} year",
+                 "empty": "No password"}
+
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Password health")
+        dlg.setMinimumSize(520, 420)
+        n_reused = sum(len(g) for g in r["reused"])
+        if not entries:
+            summary = "Your vault is empty."
+        elif not r["issues"]:
+            summary = f"✓ All {len(entries)} passwords look good: none are weak, reused or old."
+        else:
+            parts = [f"{len(r['weak'])} weak" if r["weak"] else "",
+                     f"{n_reused} reused" if n_reused else "",
+                     f"{len(r['old'])} older than a year" if r["old"] else "",
+                     f"{len(r['empty'])} empty" if r["empty"] else ""]
+            summary = (f"{len(r['issues'])} of {len(entries)} entries need attention: "
+                       + ", ".join(p for p in parts if p) + ".\nDouble-click one to open it, then use "
+                       "Generate for a new password (and change it on the website too).")
+        dlg.summary = label(summary, "", wrap=True)
+        dlg.list = QListWidget()
+        order = sorted(r["issues"], key=lambda i: (-len(r["issues"][i]), by_id[i].site.lower()))
+        for i in order:
+            e = by_id[i]
+            why = [f"Same password as {reuse_count[i] - 1} other entr{'y' if reuse_count[i] == 2 else 'ies'}"
+                   if k == "reused" else words[k] for k in r["issues"][i]]
+            it = QListWidgetItem(f"{e.site}{' · ' + e.username if e.username else ''}\n   " + " · ".join(why))
+            it.setData(Qt.UserRole, i)
+            dlg.list.addItem(it)
+        dlg.list.setVisible(bool(order))
+        bb = QDialogButtonBox(QDialogButtonBox.Close)
+        bb.rejected.connect(dlg.reject)
+        dlg.chosen = None
+
+        def open_item(item):
+            dlg.chosen = item.data(Qt.UserRole)
+            dlg.accept()
+
+        dlg.list.itemDoubleClicked.connect(open_item)
+        dlg.setLayout(vbox(dlg.summary, dlg.list, bb, spacing=12, margins=(20, 20, 20, 20)))
+        dlg.report = r
+        return dlg
+
+    def check_health(self):
+        dlg = self.health_dialog()
+        if dlg.exec() and dlg.chosen is not None:
+            self.open_entry(dlg.chosen)
+
+    def open_entry(self, entry_id):
+        if not self._confirm_discard():
+            return
+        self.search.clear()
+        self.refresh_list(select_id=entry_id)
+        item = self.list.currentItem()
+        if item is not None:
+            self.show_entry(item.data(Qt.UserRole))
 
     # ---------------------------------------------------------- account
     def change_master(self):

@@ -1,6 +1,5 @@
 """Reusable widgets and helpers shared by all pages."""
 
-import math
 import secrets
 import string
 import traceback
@@ -407,28 +406,7 @@ def generate_password(length: int = 20) -> str:
             return pw
 
 
-def password_strength(pw: str):
-    """Return (score 0-4, label). A rough estimate from length and character variety."""
-    if not pw:
-        return 0, ""
-    pool = 0
-    pool += 26 if any(c.islower() for c in pw) else 0
-    pool += 26 if any(c.isupper() for c in pw) else 0
-    pool += 10 if any(c.isdigit() for c in pw) else 0
-    pool += 33 if any(not c.isalnum() for c in pw) else 0
-    unique = len(set(pw))
-    bits = min(len(pw), unique * 2) * math.log2(max(pool, 2))
-    if pw.lower() in _COMMON:
-        bits = 0
-    for limit, score, text in ((28, 0, "Very weak"), (40, 1, "Weak"), (60, 2, "Fair"), (80, 3, "Strong")):
-        if bits < limit:
-            return score, text
-    return 4, "Very strong"
-
-
-_COMMON = {"password", "password1", "password123", "123456", "12345678", "123456789", "qwerty",
-           "111111", "abc123", "letmein", "iloveyou", "admin", "welcome", "monkey", "dragon",
-           "qwertyuiop", "1234567890", "passw0rd"}
+from ..core.health import password_strength  # noqa: E402  (kept here for existing imports)
 
 
 class StrengthMeter(QWidget):

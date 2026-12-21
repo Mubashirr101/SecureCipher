@@ -1014,6 +1014,60 @@
   }
   $("#lockBtn").onclick = () => lockVault();
   $("#vaultMenuBtn").onclick = () => $("#vaultMenu").classList.toggle("hidden");
+  // password health: weak, reused, old and empty passwords (same rules as core/health.py)
+  const OLD_AFTER_DAYS = 365;
+  function healthReport(entries, nowSec = Date.now() / 1000) {
+    const weak = [], old = [], empty = [], byPw = new Map();
+    for (const e of entries) {
+      if (!e.password) { empty.push(e.id); continue; }
+      if (strength(e.password)[0] <= 1) weak.push(e.id);
+      if (e.updated && nowSec - e.updated > OLD_AFTER_DAYS * 86400) old.push(e.id);
+      if (!byPw.has(e.password)) byPw.set(e.password, []);
+      byPw.get(e.password).push(e.id);
+    }
+    const reused = [...byPw.values()].filter((ids) => ids.length > 1);
+    const issues = new Map();
+    for (const [kind, ids] of [["weak", weak], ["reused", reused.flat()], ["old", old], ["empty", empty]])
+      for (const i of ids) { if (!issues.has(i)) issues.set(i, []); issues.get(i).push(kind); }
+    return { weak, reused, old, empty, issues };
+  }
+  async function showHealth() {
+    const entries = await Vault.list();
+    const r = healthReport(entries);
+    const byId = new Map(entries.map((e) => [e.id, e]));
+    const reuseCount = new Map(r.reused.flatMap((g) => g.map((i) => [i, g.length])));
+    const nReused = r.reused.reduce((n, g) => n + g.length, 0);
+    const words = { weak: "Weak password", old: "Not changed in over a year", empty: "No password" };
+    let html;
+    if (!entries.length) html = `<p>Your vault is empty.</p>`;
+    else if (!r.issues.size) html = `<p class="ok">✓ All ${entries.length} passwords look good: none are weak, reused or old.</p>`;
+    else {
+      const parts = [r.weak.length && `${r.weak.length} weak`, nReused && `${nReused} reused`,
+        r.old.length && `${r.old.length} older than a year`, r.empty.length && `${r.empty.length} empty`].filter(Boolean);
+      const order = [...r.issues.keys()].sort((a, b) => r.issues.get(b).length - r.issues.get(a).length ||
+        byId.get(a).site.toLowerCase().localeCompare(byId.get(b).site.toLowerCase()));
+      html = `<p>${r.issues.size} of ${entries.length} entries need attention: ${parts.join(", ")}.</p>
+        <p class="muted small">Tap one to open it, then use Generate for a new password (and change it on the website too).</p>
+        <ul class="entries health">${order.map((i) => {
+          const e = byId.get(i);
+          const why = r.issues.get(i).map((k) => k === "reused"
+            ? `Same password as ${reuseCount.get(i) - 1} other entr${reuseCount.get(i) === 2 ? "y" : "ies"}` : words[k]);
+          return `<li data-id="${esc(i)}"><span>${esc(e.site)}${e.username ? ` · ${esc(e.username)}` : ""}</span><small class="warn">${esc(why.join(" · "))}</small></li>`;
+        }).join("")}</ul>`;
+    }
+    let chosen = null;
+    await dialog({ title: "Password health", html, buttons: [["Close", "primary", true]],
+      onOpen: (body) => { const ul = $("ul", body); if (ul) ul.onclick = (ev) => {
+        const li = ev.target.closest("li"); if (!li) return;
+        chosen = li.dataset.id; $("#dlgBtns button").click();
+      }; } });
+    if (chosen !== null && await confirmDiscard()) {
+      $("#vaultSearch").value = "";
+      await refreshList(chosen);
+      showEntry(V.list.find((x) => x.id === chosen));
+    }
+  }
+
   // adds entries, skipping those already in this vault (same site, username, password, notes)
   async function addEntries(items) {
     const fp = (e) => JSON.stringify([e.site.trim().toLowerCase(), e.username, e.password, e.notes || ""]);
@@ -1035,6 +1089,8 @@
       await Platform.saveFile(new Blob([await Vault.exportBackup()], { type: "application/json" }), name);
       settings.set("lastBackup", String(Date.now()));
       info("Backup saved", "The backup is encrypted with your master password. Keep a copy somewhere other than this device: you can restore it here, on another phone, or in SecureCipher on your computer (Password vault → Restore from a backup).");
+    } else if (act === "health") {
+      await showHealth();
     } else if (act === "csv") {
       const go = await dialog({ title: "Import from another password manager",
         html: `<p>In the other app (Chrome, Firefox, Samsung Pass, Bitwarden, 1Password, LastPass, KeePass, Proton Pass…), export your passwords as a <b>CSV file</b>, then choose it here.</p>

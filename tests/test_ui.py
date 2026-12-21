@@ -490,3 +490,28 @@ def test_vault_csv_import(qapp, window, dialogs, monkeypatch, tmp_path):
     monkeypatch.setattr(vault_page.QFileDialog, "getOpenFileName", lambda *a, **k: (str(bad), ""))
     v.import_csv()
     assert dialogs[-1][1] == "Not imported" and "no password column" in dialogs[-1][2]
+
+
+def test_vault_health_check(qapp, window, dialogs):
+    p = window.pages[4]
+    a, v = p.auth, p.view
+    a.new_user.setText("health-user")
+    a.new_pw.setText("health master pw")
+    a.new_pw2.setText("health master pw")
+    a.create()
+    settle(qapp)
+    assert v.health_dialog().summary.text() == "Your vault is empty."
+    for site, pw in (("a.com", "Xk9#mPq2$vL8&nR4"), ("b.com", "Xk9#mPq2$vL8&nR4"), ("c.com", "abc"),
+                     ("d.com", "Zr7!tW3@hY6^bN1*")):
+        v.new_entry()
+        v.site.setText(site)
+        v.password.setText(pw)
+        v.save()
+    dlg = v.health_dialog()
+    assert dlg.summary.text().startswith("3 of 4 entries need attention: 1 weak, 2 reused.")
+    texts = [dlg.list.item(i).text() for i in range(dlg.list.count())]
+    assert any("c.com" in t and "Weak password" in t for t in texts)
+    assert any("a.com" in t and "Same password as 1 other entry" in t for t in texts)
+    target = next(dlg.list.item(i) for i in range(dlg.list.count()) if "c.com" in dlg.list.item(i).text())
+    v.open_entry(target.data(0x0100))
+    assert v.site.text() == "c.com"

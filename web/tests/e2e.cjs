@@ -331,6 +331,27 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
   check(await page.locator("#entryList li").count() === before + 2, "imported entries are listed");
   check(/no password column/.test(await importCsv("not-passwords.csv")), "a CSV that isn't a password export is refused");
 
+  console.log("Password health");
+  for (const site of ["weak.example", "reuse-a.example", "reuse-b.example"]) {
+    await page.click("#newEntry");
+    await page.fill("#eSite", site);
+    await page.fill("#ePw", site === "weak.example" ? "abc" : "Xk9#mPq2$vL8&nR4-shared");
+    await page.click("#eSave");
+    await page.waitForFunction((s) => document.querySelector("#entryTitle").textContent.includes(s) || document.querySelector("#eSite").value === s, site);
+    await page.click("#entryBack");
+  }
+  await page.click("#vaultMenuBtn");
+  await page.click('#vaultMenu [data-act="health"]');
+  await page.waitForFunction(() => /Password health/.test(document.querySelector("#dlgTitle").textContent));
+  const health = await page.textContent("#dlgBody");
+  await shot("09b-health");
+  check(/need attention/.test(health) && /weak\.example\s*Weak password/.test(health), "health check flags a weak password");
+  check(/reuse-a\.example\s*Same password as 1 other entry/.test(health), "health check flags reused passwords");
+  await page.locator("#dlgBody li", { hasText: "weak.example" }).click();
+  await page.waitForFunction(() => document.querySelector("#eSite").value === "weak.example");
+  check(!await page.locator("#dlg").evaluate((d) => d.open), "tapping a flagged entry opens it");
+  await page.click("#entryBack");
+
   console.log("Settings & theme");
   await page.click('#settingsBtn');
   await page.click('#themeSeg [data-v="light"]');
