@@ -10,6 +10,22 @@ With SecureCipher you can encrypt and decrypt text and files, hide messages insi
 Many similar tools are command-line based and aimed at Linux users. SecureCipher is a friendly app for Windows, Android and any browser, so that even less tech-savvy people can confidently protect their sensitive information.
 Happy encrypting!! 🔒
 
+## ✨ SecureCipher 2: new and improved
+
+SecureCipher began as my **third-year final year project**. This is its continuation: the same app and the same idea, rebuilt from the ground up.
+
+| | Original (final year project) | SecureCipher 2 |
+|---|---|---|
+| **Runs on** | Windows (Python app) | Windows, Android, and any browser, fully offline |
+| **Encryption** | AES (Fernet), RSA, Vigenère | AES-256-GCM with scrypt-stretched passphrases, RSA with signatures, Vigenère |
+| **Password vault** | Password manager with a login | Vault encrypted with your master password, auto-lock, fingerprint unlock, encrypted backups, health check, import from other password managers |
+| **Extras** | Steganography, dark & light themes | All of that, plus QR codes for keys, sharing from other apps, and a redesigned interface |
+
+Everything made with the original still opens in SecureCipher 2, and old vaults can be imported (see [Coming from SecureCipher 1.x](#coming-from-securecipher-1x)).
+
+> 🎓 **The original final year project is preserved, exactly as I wrote it by hand.**
+> **[Visit the original SecureCipher →](https://github.com/Mubashirr101/SecureCipher/tree/main)** (the `main` branch, with its own README and screenshots)
+
 ## ⬇️ Download
 
 **[Download SecureCipher.exe](https://github.com/Mubashirr101/securecipher/releases/latest/download/SecureCipher.exe)** (Windows 10/11, 64-bit). No installation: download it and double-click.
@@ -82,7 +98,7 @@ There is no password recovery: if you forget a passphrase or the master password
 
 - Text encrypted with 1.x AES, RSA messages and `.encrypted` files from 1.x can still be decrypted with the same keys.
 - Import your old vault from **Password vault → More → Import from SecureCipher 1.x** using your old `password_manager.db` and `secret.key`. Afterwards, delete those two old files: 1.x stored them unprotected.
-- The 1.x source code is still on the [`main`](https://github.com/Mubashirr101/securecipher/tree/main) branch.
+- The 1.x source code, my original final year project, is kept unchanged on the [`main`](https://github.com/Mubashirr101/SecureCipher/tree/main) branch.
 
 ## Run from source
 
