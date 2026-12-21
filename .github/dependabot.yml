@@ -29,6 +29,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "org.jetbrains.kotlin:kotlin-bom"
         update-types: ["version-update:semver-major"]
+      # androidx core 1.20+ needs Android Gradle Plugin 9: wait for that upgrade
+      - dependency-name: "androidx.core:core"
+        versions: [">=1.20.0"]
     groups:
       android:
         patterns: ["*"]

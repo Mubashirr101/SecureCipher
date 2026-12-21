@@ -5,7 +5,7 @@ def pyVersion = (new File(rootDir, "../securecipher/__init__.py").text =~ /__ver
 
 android {
     namespace "io.github.mubashirr101.securecipher"
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "io.github.mubashirr101.securecipher"
@@ -47,8 +47,8 @@ android {
 
 dependencies {
     // keep all Kotlin stdlib pieces (pulled in by androidx) on one version
-    implementation platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")
+    implementation platform("org.jetbrains.kotlin:kotlin-bom:1.9.25")
     implementation "androidx.webkit:webkit:1.12.1"
     implementation "androidx.activity:activity:1.9.3"
-    implementation "androidx.core:core:1.13.1"
+    implementation "androidx.core:core:1.17.0"
 }
