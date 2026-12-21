@@ -7,6 +7,10 @@ updates:
     target-branch: v2
     schedule:
       interval: weekly
+    ignore:
+      # stegano (image hiding) requires Pillow < 13: wait until stegano supports a new major
+      - dependency-name: "pillow"
+        update-types: ["version-update:semver-major"]
     groups:
       python:
         patterns: ["*"]
@@ -16,6 +20,15 @@ updates:
     target-branch: v2
     schedule:
       interval: weekly
+    ignore:
+      # major Android build tool upgrades need Gradle upgrades and project changes:
+      # they are done by hand and tested on the emulator, not merged as-is
+      - dependency-name: "com.android.application"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "com.android.tools.build:gradle"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "org.jetbrains.kotlin:kotlin-bom"
+        update-types: ["version-update:semver-major"]
     groups:
       android:
         patterns: ["*"]
