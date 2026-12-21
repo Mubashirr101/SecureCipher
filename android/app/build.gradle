@@ -5,7 +5,7 @@ def pyVersion = (new File(rootDir, "../securecipher/__init__.py").text =~ /__ver
 
 android {
     namespace "io.github.mubashirr101.securecipher"
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "io.github.mubashirr101.securecipher"
