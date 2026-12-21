@@ -13,7 +13,14 @@
   // on the web they use downloads, the share sheet and the clipboard API.
   function androidPlatform(N) {
     const pending = {};
-    window.__scNative = (id, status) => { const cb = pending[id]; if (cb) { delete pending[id]; cb(status); } };
+    window.__scNative = (id, status, data) => { const cb = pending[id]; if (cb) { delete pending[id]; cb(status, data); } };
+    let reqSeq = 0;
+    // an asynchronous native call answered through __scNative: resolves to { status, data }
+    const request = (method, ...args) => new Promise((res) => {
+      const id = "b" + (++reqSeq);
+      pending[id] = (status, data) => res({ status, data: data || "" });
+      N[method](id, ...args);
+    });
     async function send(blob, name, mode) {
       const id = N.begin(name, blob.type || "application/octet-stream");
       if (!id) throw new Error("Couldn't prepare the file");
@@ -35,6 +42,10 @@
       shareText: async (t) => N.shareText(t),
       copy: async (t) => N.copy(t),
       paste: async () => N.paste(),
+      bioStatus: () => (N.bioStatus ? N.bioStatus() : "unsupported"),
+      bioEnroll: (userId, keyB64) => request("bioEnroll", userId, keyB64),
+      bioUnlock: (userId, blobB64) => request("bioUnlock", userId, blobB64),
+      bioForget: (userId) => N.bioForget && N.bioForget(userId),
     };
   }
   const Platform = isNative ? androidPlatform(window.SCAndroid) : {
@@ -56,6 +67,7 @@
     async shareText(text) { await navigator.share({ text }); },
     async copy(text) { await navigator.clipboard.writeText(text); },
     async paste() { return navigator.clipboard.readText(); },
+    bioStatus: () => "unsupported",
   };
 
   // ================================================================ small helpers
@@ -408,6 +420,7 @@
   }
   function imagePicker(el, onPick) {
     const st = { file: null, w: 0, h: 0 };
+    st.set = (f) => $("input", el).onchange({ target: { files: [f], value: "" } });
     $("input", el).onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
       try {
@@ -557,7 +570,31 @@
       if (!vaultKey) throw new SC.CryptoError("The vault is damaged and cannot be unlocked.");
       return this._open(user, vaultKey);
     },
-    _open(user, vaultKey) { this.session = { user, key: vaultKey }; return this.session; },
+    _open(user, vaultKey) { this.session = { user, key: vaultKey }; settings.set("lastUser", user.username); return this.session; },
+    // fingerprint / face unlock (Android app only): the phone's keystore wraps the vault key
+    async bioEnable() {
+      const s = this.session, r = await Platform.bioEnroll(s.user.id, SC.b64encode(s.key));
+      if (r.status !== "ok") return r.status;
+      s.user.bio = r.data;
+      await DB.putUser(s.user);
+      return "ok";
+    },
+    async bioDisable(user) {
+      Platform.bioForget(user.id);
+      delete user.bio;
+      await DB.putUser(user);
+    },
+    async bioLogin(username) {
+      const user = await DB.userByName(username);
+      if (!user || !user.bio) return { status: "none" };
+      const r = await Platform.bioUnlock(user.id, user.bio);
+      if (r.status === "invalid") { await this.bioDisable(user); return r; }
+      if (r.status !== "ok") return r;
+      const key = SC.b64decode(r.data);
+      if (!key || key.length !== 32) return { status: "error" };
+      this._open(user, key);
+      return { status: "ok" };
+    },
     lock() { if (this.session) { this.session.key.fill(0); this.session = null; } },
     async list() {
       const s = this.session; if (!s) throw new SC.CryptoError("The vault is locked.");
@@ -592,6 +629,9 @@
       const { auth, wrap } = await SC.splitMaster(neu, salt, onKdf);
       Object.assign(u, { salt, authHash: await SC.sha256(auth), wrappedKey: await SC.seal(wrap, this.session.key, SC.vaultKeyAad(u.username)) });
       await DB.putUser(u);
+      // login() above replaced the session's account record with the one read before the change;
+      // keep the updated one, or a backup exported now would still need the old password
+      this.session.user = u;
     },
     async exportBackup() {
       const u = this.session.user, rows = await DB.entries(u.id), b = (x) => SC.b64encode(x);
@@ -658,6 +698,29 @@
   }
   window.SC_genPassword = genPassword;
   $("#cPw").oninput = () => meter($("#cMeter"), $("#cPw").value);
+
+  // show "Unlock with fingerprint" when the typed vault has it turned on
+  async function updateBioButton() {
+    const btn = $("#bioBtn");
+    if (Platform.bioStatus() !== "ok") return btn.classList.add("hidden");
+    const name = $("#uUser").value.trim();
+    const user = name ? await DB.userByName(name).catch(() => null) : null;
+    btn.classList.toggle("hidden", !(user && user.bio));
+  }
+  $("#uUser").addEventListener("input", updateBioButton);
+  $("#bioBtn").onclick = async () => {
+    const msg = $("#unlockMsg");
+    const r = await busy([$("#bioBtn"), $("#unlockBtn")], () => Vault.bioLogin($("#uUser").value.trim()));
+    if (r.status === "ok") { setStatus(msg, ""); return openVault(); }
+    const why = {
+      invalid: "Fingerprints or faces on this phone changed, so fingerprint unlock was turned off. Unlock with your master password, then turn it on again (More ▾).",
+      lockout: "Too many tries. Unlock with your master password.",
+      error: "Fingerprint unlock didn't work. Use your master password.",
+    }[r.status];
+    if (why) setStatus(msg, why, "err");
+    if (r.status === "invalid") updateBioButton();
+    $("#uPw").focus();
+  };
 
   $("#unlockForm").onsubmit = async (e) => {
     e.preventDefault();
@@ -730,7 +793,14 @@
     } catch (err) { authProg.hide(); info("Not restored", errText(err)); }
   };
 
+  function updateBioMenu() {
+    const item = $('#vaultMenu [data-act="bio"]');
+    const ok = Platform.bioStatus() === "ok" || (Vault.session && Vault.session.user.bio);
+    item.classList.toggle("hidden", !ok);
+    item.textContent = Vault.session && Vault.session.user.bio ? "Turn off fingerprint unlock" : "Turn on fingerprint unlock";
+  }
   async function openVault() {
+    updateBioMenu();
     $("#vaultAuth").classList.add("hidden");
     $("#vaultView").classList.remove("hidden");
     $("#vaultWho").textContent = `${Vault.session.user.username}'s vault`;
@@ -805,6 +875,8 @@
       Vault.lock(); V.list = []; V.current = null; V.dirty = false;
       $("#entryList").innerHTML = ""; ["#eSite", "#eUser", "#ePw", "#eNotes", "#vaultSearch"].forEach((s) => ($(s).value = ""));
       $("#vaultView").classList.add("hidden"); $("#vaultAuth").classList.remove("hidden"); $("#vaultMenu").classList.add("hidden");
+      $("#uUser").value = settings.get("lastUser", ""); updateBioButton();
+      $('#authMode [data-v="unlock"]').click();
       return true;
     };
     if (force || !V.dirty) return Promise.resolve(go_());
@@ -863,12 +935,27 @@
       if ($("#mNew").value !== $("#mNew2").value) return info("Not changed", "The new passwords don't match.");
       try { toast("Changing…", 6000); await Vault.changeMaster($("#mOld").value, $("#mNew").value); info("Master password changed", "Use the new master password from now on. Older backups still open with the old one."); }
       catch (err) { info("Not changed", errText(err)); }
+    } else if (act === "bio") {
+      const u = Vault.session.user;
+      if (u.bio) {
+        await Vault.bioDisable(u);
+        toast("Fingerprint unlock turned off");
+      } else if (Platform.bioStatus() !== "ok") {
+        info("Fingerprint unlock", "Set up a fingerprint or face unlock in your phone's settings first.");
+      } else {
+        const st = await Vault.bioEnable();
+        if (st === "ok") info("Fingerprint unlock is on", "You can now unlock this vault with your fingerprint or face. " +
+          "Your master password still works, and is still needed for backups and changing settings. " +
+          "If you add or remove a fingerprint, you'll need to turn this on again.");
+        else if (st !== "cancel") info("Not turned on", "Fingerprint unlock couldn't be set up on this phone.");
+      }
+      updateBioMenu();
     } else if (act === "delete") {
       const u = Vault.session.user;
       if (!await confirmDlg("Delete vault", `Permanently delete “${u.username}” and ALL its saved passwords from this device? This cannot be undone.`, "Delete everything", true)) return;
       const pw = await promptPassword("Confirm", "Enter your master password to confirm:");
       if (pw === null) return;
-      try { await Vault.login(u.username, pw); await DB.deleteUser(u.id); await lockVault(true); info("Vault deleted", "The vault and its entries were deleted from this device."); }
+      try { await Vault.login(u.username, pw); if (u.bio) Platform.bioForget(u.id); await DB.deleteUser(u.id); await lockVault(true); info("Vault deleted", "The vault and its entries were deleted from this device."); }
       catch (err) { info("Not deleted", errText(err)); }
     }
   };
@@ -927,6 +1014,8 @@
     }
   }
 
+  $("#uUser").value = settings.get("lastUser", "");
+  updateBioButton();
   go(location.hash.slice(1) || "home");
   // Android back button: close what's open, then go home; false lets the app close.
   function back() {
@@ -938,6 +1027,55 @@
     return false;
   }
 
-  window.SCApp = { Vault, DB, go, settings, Platform, back };
+  // Text or a file shared to the Android app ("Share → SecureCipher"), or a file opened with it
+  async function incoming() {
+    if (!isNative || !window.SCAndroid.incomingTake) return;
+    const raw = window.SCAndroid.incomingTake();
+    if (!raw) return;
+    let inf;
+    try { inf = JSON.parse(raw); } catch (e) { return; }
+    if (dlg.open) dlg.dispatchEvent(new Event("cancel"));
+    if (inf.kind === "text") {
+      const t = String(inf.text || ""), armored = t.includes(SC.RSA_BEGIN), sealed = /^\s*SC2:/.test(t);
+      go("text");
+      if (armored) $('#textMethod [data-v="rsa"]').click();
+      else if (segValue(T.method) === "vig" || sealed) $('#textMethod [data-v="aes"]').click();
+      T.input.value = t; T.output.value = "";
+      setStatus(T.status, armored || sealed ? "Encrypted text received: enter the key and tap Decrypt."
+        : "Text received: choose Encrypt or Decrypt.");
+      return;
+    }
+    if (inf.error) {
+      return info("Can't open the file", inf.error === "too-large"
+        ? "This file is too large to open on the phone (512 MB at most)." : "This file couldn't be read.");
+    }
+    const parts = [], CHUNK = 3 * 1024 * 1024;
+    for (let o = 0; o < inf.size; o += CHUNK) {
+      const b = SC.b64decode(window.SCAndroid.incomingRead(o, CHUNK));
+      if (!b || !b.length) { window.SCAndroid.incomingDone(); return info("Can't open the file", "This file couldn't be read."); }
+      parts.push(b);
+    }
+    window.SCAndroid.incomingDone();
+    const file = new File(parts, inf.name || "shared-file", { type: inf.mime || "application/octet-stream" });
+    const encrypted = /\.encrypted$/i.test(file.name);
+    if (/^image\//.test(file.type) && !encrypted) {
+      const c = await dialog({
+        title: "Image received", html: `<p>What do you want to do with <b>${esc(file.name)}</b>?</p>`,
+        buttons: [["Encrypt the file", "", "file"], ["Hide a message in it", "", "hide"], ["Read a hidden message", "primary", "reveal"]],
+      });
+      if (c === "hide" || c === "reveal") {
+        go("stego");
+        $(`#stegoMode [data-v="${c}"]`).click();
+        return (c === "hide" ? S.cover : S.secret).set(file);
+      }
+      if (c !== "file") return;
+    }
+    go("files");
+    setFile(file);
+    setStatus(F.status, encrypted ? "Enter the key or passphrase and tap Decrypt." : "Enter a key or passphrase and tap Encrypt.");
+  }
+  if (isNative) setTimeout(incoming, 0);
+
+  window.SCApp = { Vault, DB, go, settings, Platform, back, incoming };
   if (isNative) console.info("SecureCipher ready " + VERSION);
 })();

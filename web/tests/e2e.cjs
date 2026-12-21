@@ -278,6 +278,18 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
       append: (id, b64) => { store[id].parts.push(b64); return true; },
       finish: (id, mode) => { const f = store[id]; window.__saved[f.name] = { mode, mime: f.mime, parts: f.parts }; setTimeout(() => window.__scNative(id, "ok")); },
       shareText: () => {}, copy: (t) => { window.__clip = t; }, paste: () => "pasted",
+      // fake keystore: "wraps" the vault key by reversing it; __bioMode simulates the user's answer
+      bioStatus: () => "ok",
+      bioEnroll: (id, user, keyB64) => setTimeout(() => window.__scNative(id, "ok", btoa(atob(keyB64).split("").reverse().join("")))),
+      bioUnlock: (id, user, blob) => setTimeout(() => {
+        const mode = window.__bioMode || "ok";
+        window.__scNative(id, mode, mode === "ok" ? btoa(atob(blob).split("").reverse().join("")) : "");
+      }),
+      bioForget: (user) => { window.__forgot = user; },
+      // something shared to the app
+      incomingTake: () => { const v = window.__incoming || ""; window.__incoming = null; return v ? JSON.stringify(v) : ""; },
+      incomingRead: (off, len) => { const b = window.__incomingBytes.slice(off, off + len); let s = ""; b.forEach((c) => (s += String.fromCharCode(c))); return btoa(s); },
+      incomingDone: () => { window.__incomingDone = true; },
     };
   });
   await nPage.goto(base + "#text");
@@ -294,6 +306,69 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
   check(await nPage.evaluate(() => SCApp.back()) === true && await nPage.evaluate(() => location.hash) === "#home", "back() returns to home");
   check(await nPage.evaluate(() => SCApp.back()) === false, "back() on home lets Android close the app");
   check(await nPage.evaluate(() => getComputedStyle(document.querySelector("#portableCard")).display) === "none", "no 'download' card inside the app");
+
+  console.log("Android: fingerprint unlock");
+  await nPage.goto(base + "#vault");
+  await nPage.click('#authMode [data-v="create"]');
+  await nPage.fill("#cUser", "bio-user");
+  await nPage.fill("#cPw", "bio master password");
+  await nPage.fill("#cPw2", "bio master password");
+  await nPage.click("#createBtn");
+  await nPage.waitForSelector("#vaultView:not(.hidden)", { timeout: 60000 });
+  await nPage.evaluate(() => SCApp.Vault.save({ id: null, site: "bio-site", username: "u", password: "p", notes: "" }));
+  await nPage.click("#vaultMenuBtn");
+  check(await nPage.textContent('#vaultMenu [data-act="bio"]') === "Turn on fingerprint unlock", "fingerprint option offered in the app");
+  await nPage.click('#vaultMenu [data-act="bio"]');
+  await nPage.waitForFunction(() => /is on/.test(document.querySelector("#dlgTitle").textContent));
+  await nPage.click("#dlgBtns button");
+  check(await nPage.evaluate(async () => !!(await SCApp.DB.userByName("bio-user")).bio), "wrapped vault key stored with the vault");
+  await nPage.click("#lockBtn");
+  const offered = await nPage.waitForSelector("#bioBtn:not(.hidden)", { timeout: 5000 }).then(() => true, () => false);
+  check(await nPage.inputValue("#uUser") === "bio-user" && offered, "after locking, 'Use fingerprint' is offered");
+  await nPage.click("#bioBtn");
+  await nPage.waitForSelector("#vaultView:not(.hidden)");
+  check(await nPage.locator("#entryList li").count() === 1, "fingerprint unlock opens the vault");
+  await nPage.click("#lockBtn");
+  await nPage.evaluate(() => { window.__bioMode = "cancel"; });
+  await nPage.click("#bioBtn");
+  await nPage.waitForTimeout(100);
+  check(await nPage.isVisible("#vaultAuth") && await nPage.textContent("#unlockMsg") === "", "cancelling leaves the vault locked, quietly");
+  await nPage.evaluate(() => { window.__bioMode = "invalid"; });
+  await nPage.click("#bioBtn");
+  await nPage.waitForFunction(() => /turned off/.test(document.querySelector("#unlockMsg").textContent));
+  await nPage.waitForSelector("#bioBtn.hidden", { state: "attached", timeout: 5000 }).catch(() => {});
+  check(!await nPage.isVisible("#bioBtn") && await nPage.evaluate(async () => !(await SCApp.DB.userByName("bio-user")).bio),
+    "new fingerprint enrolled: fingerprint unlock switches itself off");
+  await nPage.fill("#uPw", "bio master password");
+  await nPage.click("#unlockBtn");
+  await nPage.waitForSelector("#vaultView:not(.hidden)", { timeout: 60000 });
+  check(await nPage.locator("#entryList li").count() === 1, "master password still works");
+
+  console.log("Android: share to / open with");
+  await nPage.evaluate(() => { window.__incoming = { kind: "text", text: "SC2:AbCd" }; SCApp.incoming(); });
+  await nPage.waitForFunction(() => location.hash === "#text");
+  check(await nPage.inputValue("#textIn") === "SC2:AbCd" && /Decrypt/.test(await nPage.textContent("#textStatus")), "shared encrypted text opens on the Text page");
+  await nPage.evaluate(() => {
+    window.__incomingBytes = new Uint8Array(5 * 1024 * 1024 + 7).map((_, i) => i & 255);
+    window.__incoming = { kind: "file", name: "report.pdf.encrypted", mime: "application/octet-stream", size: window.__incomingBytes.length };
+    SCApp.incoming();
+  });
+  await nPage.waitForFunction(() => location.hash === "#files" && /report/.test(document.querySelector("#fileName").textContent));
+  check(await nPage.evaluate(() => window.__incomingDone) === true, "opened .encrypted file lands on the Files page (multi-chunk)");
+  const png = await nPage.evaluate(async () => {
+    const c = document.createElement("canvas"); c.width = 20; c.height = 20;
+    const b = await new Promise((r) => c.toBlob(r, "image/png"));
+    return Array.from(new Uint8Array(await b.arrayBuffer()));
+  });
+  await nPage.evaluate((bytes) => {
+    window.__incomingBytes = new Uint8Array(bytes);
+    window.__incoming = { kind: "file", name: "photo.png", mime: "image/png", size: bytes.length };
+    SCApp.incoming();
+  }, png);
+  await nPage.waitForFunction(() => /Image received/.test(document.querySelector("#dlgTitle").textContent));
+  await nPage.click('#dlgBtns button[value="reveal"]');
+  await nPage.waitForFunction(() => location.hash === "#stego" && /photo\.png/.test(document.querySelector("#secretPick .imgname").textContent));
+  check(true, "shared image can go straight to 'read a hidden message'");
   await nPage.close();
 
   // desktop size

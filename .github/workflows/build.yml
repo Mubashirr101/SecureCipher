@@ -240,7 +240,11 @@ jobs:
             if grep -E "CONSOLE.*(Uncaught|Refused|Error)" logcat.txt; then echo "::error::JavaScript errors in the app"; exit 1; fi
             grep -q "SecureCipher ready" logcat.txt || { echo "::error::the web app did not start"; exit 1; }
             adb shell pidof io.github.mubashirr101.securecipher
-            echo "App launched and rendered on Android 14"
+            adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "shared-text-check" -n io.github.mubashirr101.securecipher/.MainActivity
+            sleep 4
+            adb shell uiautomator dump /sdcard/ui2.xml && adb pull /sdcard/ui2.xml ui2.xml
+            grep -q "shared-text-check" ui2.xml || { echo "::error::text shared to the app didn't arrive"; grep -oE 'text="[^"]+"' ui2.xml | head -20; exit 1; }
+            echo "App launched and rendered on Android 14, and received shared text"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -168,7 +168,10 @@
           <label class="lbl" for="uPw">Master password</label>
           <div class="secret"><input id="uPw" type="password" autocomplete="current-password"><button class="eye" type="button" aria-label="Show"></button></div>
           <p class="status" id="unlockMsg"></p>
-          <button class="btn primary" type="submit" id="unlockBtn">Unlock</button>
+          <div class="row">
+            <button class="btn primary" type="submit" id="unlockBtn">Unlock</button>
+            <button class="btn hidden" type="button" id="bioBtn">Use fingerprint</button>
+          </div>
         </form>
         <form id="createForm" class="hidden" autocomplete="off">
           <label class="lbl" for="cUser">Username</label><input id="cUser" autocapitalize="none" autocomplete="username">
@@ -194,6 +197,9 @@
         <div class="menu hidden" id="vaultMenu">
           <button data-act="export">Export encrypted backup</button>
           <button data-act="import">Import entries from a backup…</button>
+          <button data-act="csv">Import from another password manager…</button>
+          <button data-act="health">Check password health</button>
+          <button data-act="bio" class="hidden">Turn on fingerprint unlock</button>
           <button data-act="master">Change master password…</button>
           <button data-act="delete" class="danger">Delete this vault…</button>
         </div>

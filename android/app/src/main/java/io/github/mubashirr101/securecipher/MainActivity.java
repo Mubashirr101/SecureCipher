@@ -1,12 +1,15 @@
 package io.github.mubashirr101.securecipher;
 
+import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -47,6 +50,8 @@ public class MainActivity extends ComponentActivity {
     private ActivityResultLauncher<Intent> createLauncher;
     private String pendingSaveId;
     private File pendingSaveFile;
+    private ActivityResultLauncher<String> cameraPermission;
+    private PermissionRequest pendingCamera;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,6 +88,14 @@ public class MainActivity extends ComponentActivity {
             }
             NativeBridge.deleteTree(src.getParentFile());
             notifyJs(id, status);
+        });
+
+        cameraPermission = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            PermissionRequest req = pendingCamera;
+            pendingCamera = null;
+            if (req == null) return;
+            if (granted) req.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else req.deny();
         });
 
         web = new WebView(this);
@@ -135,6 +148,25 @@ public class MainActivity extends ComponentActivity {
 
         web.setWebChromeClient(new WebChromeClient() {
             @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                // Only the camera, only for the QR scanner, and only for our own page.
+                boolean ours = request.getOrigin() != null && HOST.equals(request.getOrigin().getHost());
+                boolean cameraOnly = request.getResources().length == 1
+                        && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(request.getResources()[0]);
+                if (!ours || !cameraOnly) {
+                    request.deny();
+                    return;
+                }
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(request.getResources());
+                } else {
+                    if (pendingCamera != null) pendingCamera.deny();
+                    pendingCamera = request;
+                    cameraPermission.launch(Manifest.permission.CAMERA);
+                }
+            }
+
+            @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
@@ -167,6 +199,46 @@ public class MainActivity extends ComponentActivity {
         });
 
         web.loadUrl(START_URL);
+        if (savedInstanceState == null) handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleIntent(intent);
+    }
+
+    /** Text or a file shared to the app ("Share → SecureCipher") or opened with it. */
+    @SuppressWarnings("deprecation")
+    private void handleIntent(Intent intent) {
+        if (intent == null || intent.getAction() == null) return;
+        String action = intent.getAction();
+        Uri file = null;
+        CharSequence text = null;
+        if (Intent.ACTION_SEND.equals(action)) {
+            file = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        } else if (Intent.ACTION_VIEW.equals(action)) {
+            file = intent.getData();
+        } else {
+            return;
+        }
+        final Uri uri = file;
+        final String type = intent.getType();
+        final String shared = text == null ? null : text.toString();
+        if (uri == null && shared == null) return;
+        // Copy off the UI thread: a shared video can be large.
+        new Thread(() -> {
+            if (uri != null) bridge.receiveFile(uri, type);
+            else bridge.receiveText(shared);
+        }).start();
+    }
+
+    /** The bridge has something shared waiting; tell the page if it's already running. */
+    void incomingReady() {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.SCApp && SCApp.incoming && SCApp.incoming()", null);
+        });
     }
 
     private static boolean onlyImages(String[] types) {
@@ -225,9 +297,17 @@ public class MainActivity extends ComponentActivity {
     }
 
     private void notifyJs(String id, String status) {
-        if (web != null && id.matches("f\\d+") && status.matches("[a-z]+")) {
-            web.evaluateJavascript("window.__scNative && __scNative('" + id + "','" + status + "')", null);
-        }
+        notifyJs(id, status, null);
+    }
+
+    /** Report the result of an asynchronous request back to the page. */
+    void notifyJs(String id, String status, String data) {
+        if (web == null || id == null || !id.matches("[fb]\\d+") || !status.matches("[a-z]+")) return;
+        String d = data == null ? "" : data;
+        if (!d.matches("[A-Za-z0-9+/=]*")) return;
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.__scNative && __scNative('" + id + "','" + status + "','" + d + "')", null);
+        });
     }
 
     @Override
