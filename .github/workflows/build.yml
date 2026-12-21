@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Attach the builds to this existing release (e.g. v2.1.0)"
+        description: "Attach the builds to this existing release (e.g. v2.2.0)"
         required: false
         default: ""
 

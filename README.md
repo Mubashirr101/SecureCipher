@@ -34,9 +34,13 @@ All releases: [Releases page](https://github.com/Mubashirr101/securecipher/relea
 | | |
 |---|---|
 | **Text encryption** | AES-256-GCM with a passphrase or a generated key; RSA public-key encryption with signatures; the classic Vigenère cipher for learning |
+| **QR codes** | Show a key, a public key or an encrypted message as a QR code, and scan it with the phone app's camera (or from a picture) |
 | **File encryption** | Files of any size, drag & drop, progress bar. Wrong keys and tampering are detected; nothing is overwritten or deleted without asking |
 | **Steganography** | Hide a message inside an image, optionally encrypted with a password |
 | **Password vault** | Encrypted vault with a master password, search, notes, password generator, strength meter, auto-lock, clipboard auto-clear, and encrypted backups you can move between PC and phone |
+| **Password health & import** | Finds weak, reused and old passwords; imports the CSV exports of Chrome, Firefox, Safari, Bitwarden, 1Password, LastPass, KeePass, Proton Pass and others |
+| **Fingerprint unlock** | On Android, unlock the vault with your fingerprint or face; the key never leaves the phone's secure hardware |
+| **Share to SecureCipher** | On Android, share text, files or images from any app straight into SecureCipher, or open `.enc` files with it |
 | **Themes** | Dark and light |
 
 Everything runs locally: nothing is ever sent over the internet.
@@ -120,7 +124,7 @@ node web/tests/e2e.cjs
 
 ## Web and Android builds
 
-`web/src/` holds the phone-first web app: plain JavaScript using the browser's built-in WebCrypto (plus the MIT-licensed `scrypt-js`), with no frameworks and no network access. `web/build.py` (Python standard library only) inlines everything into a single HTML file whose Content-Security-Policy pins each script by hash and forbids all network connections.
+`web/src/` holds the phone-first web app: plain JavaScript using the browser's built-in WebCrypto (plus the vendored `scrypt-js` (MIT), `qrcode-generator` (MIT) and `jsQR` (Apache-2.0)), with no frameworks and no network access. `web/build.py` (Python standard library only) inlines everything into a single HTML file whose Content-Security-Policy pins each script by hash and forbids all network connections.
 
 `android/` is a small native wrapper that serves that same file from inside the APK. CI builds it with Gradle, verifies the signature and that it requests no INTERNET permission, then launches it on an Android emulator to check that it starts cleanly. To build it yourself: run `python web/build.py`, copy `web/dist/index.html` to `android/app/build/webapp/`, then `gradle -p android assembleRelease` (Android SDK and JDK 17 required).
 
@@ -137,6 +141,10 @@ tests/                     pytest suite
 web/                       phone/browser app (src/, build.py, tests/)
 android/                   Android wrapper for the web app
 ```
+
+## Security
+
+Found a security problem? Please report it privately: see [SECURITY.md](SECURITY.md).
 
 ## 📄 License
 

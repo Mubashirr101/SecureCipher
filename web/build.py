@@ -1,6 +1,6 @@
 """Build the SecureCipher web app into web/dist (standard library only).
 
-    python web/build.py [--version 2.1.0] [--out web/dist]
+    python web/build.py [--version 2.2.0] [--out web/dist]
 
 Produces:
   index.html          the whole app in one file (styles, scripts and images inlined)

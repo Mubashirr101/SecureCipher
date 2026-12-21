@@ -10,14 +10,24 @@
 > Windows SmartScreen may say "Windows protected your PC" because the exe isn't code-signed.
 > Click **More info → Run anyway**. Each download has a `.sha256` checksum to check it against.
 
-## What's new in 2.1
+## What's new in 2.2
 
-**SecureCipher on your phone**
-- New Android app and offline web app with all features: text and file encryption, hidden messages in images, the password vault and settings
-- Fully offline: the Android app has no internet permission at all, and the web app's security policy blocks every network connection
-- Android app blocks screenshots, keeps the vault out of cloud backups and marks copied passwords as sensitive
-- Encrypted text, files and hidden-image messages work across Windows, Android and the web in both directions
-- Export an encrypted vault backup on your phone and restore it on another phone or browser
+**Phone**
+- **Fingerprint / face unlock** for the vault (Android). Turn it on in the vault's *More* menu; the key is kept in the phone's secure hardware, and your master password still works
+- **Share to SecureCipher**: share text, files or pictures from any app into SecureCipher, or open `.enc` files with it
+- **Scan QR codes** with the camera, or from a picture
+
+**Everywhere**
+- **QR codes**: show a key, your public key or an encrypted message as a QR code to move it between devices without copying
+- **Import from other password managers**: Chrome, Edge, Firefox, Safari, Bitwarden, 1Password, LastPass, KeePass/KeePassXC, Proton Pass, Dashlane and more (CSV export). Duplicates are skipped
+- **Password health check**: finds weak, reused and old passwords, and opens them so you can change them
+- The username is remembered on the unlock screen
+- Fixed: after changing the master password in the phone app, the open vault kept using the old account details until it was locked
+- Added a [security policy](https://github.com/Mubashirr101/securecipher/blob/v2/SECURITY.md) with a private way to report problems, and automatic dependency updates
+
+## Since 2.1
+
+SecureCipher on your phone: an Android app and an offline web app with every feature, fully offline (no internet permission at all), screenshot-blocking, and encrypted vault backups you can move between phone and PC.
 
 ## Since 2.0
 
