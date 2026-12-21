@@ -463,3 +463,30 @@ def test_qr_codes(qapp, window, dialogs):
     f.secret.setText("file key")
     f._key_qr()
     assert dialogs[-1] == ("qr", "Your key", "file key")
+
+
+def test_vault_csv_import(qapp, window, dialogs, monkeypatch, tmp_path):
+    import shutil
+    from pathlib import Path
+    from securecipher.ui.pages import vault_page
+    p = window.pages[4]
+    a, v = p.auth, p.view
+    a.new_user.setText("csv-user")
+    a.new_pw.setText("csv master password")
+    a.new_pw2.setText("csv master password")
+    a.create()
+    settle(qapp)
+    csv_file = tmp_path / "bitwarden.csv"
+    shutil.copy(Path(__file__).parent / "fixtures" / "csv" / "bitwarden.csv", csv_file)
+    monkeypatch.setattr(vault_page.QFileDialog, "getOpenFileName", lambda *a, **k: (str(csv_file), ""))
+    v.import_csv()
+    settle(qapp)
+    done = [d for d in dialogs if d[1] == "Import complete"][-1]
+    assert done[2] == "Added 2 entries; skipped 1 without a username or password (notes, cards)."
+    assert not csv_file.exists()            # confirmed deletion of the plaintext export
+    assert {e.site for e in p.session.entries()} == {"Jira", "Netflix"}
+    bad = tmp_path / "people.csv"
+    bad.write_text("first,last\nAnn,Lee\n")
+    monkeypatch.setattr(vault_page.QFileDialog, "getOpenFileName", lambda *a, **k: (str(bad), ""))
+    v.import_csv()
+    assert dialogs[-1][1] == "Not imported" and "no password column" in dialogs[-1][2]

@@ -1014,6 +1014,18 @@
   }
   $("#lockBtn").onclick = () => lockVault();
   $("#vaultMenuBtn").onclick = () => $("#vaultMenu").classList.toggle("hidden");
+  // adds entries, skipping those already in this vault (same site, username, password, notes)
+  async function addEntries(items) {
+    const fp = (e) => JSON.stringify([e.site.trim().toLowerCase(), e.username, e.password, e.notes || ""]);
+    const have = new Set((await Vault.list()).map(fp));
+    let added = 0, skipped = 0;
+    for (const it of items) {
+      if (have.has(fp(it))) { skipped++; continue; }
+      await Vault.save({ id: null, ...it, site: it.site || "(no name)" }); have.add(fp(it)); added++;
+    }
+    await refreshList();
+    return [added, skipped];
+  }
   $("#vaultMenu").onclick = async (e) => {
     const b = e.target.closest("button"); if (!b) return;
     $("#vaultMenu").classList.add("hidden");
@@ -1023,6 +1035,22 @@
       await Platform.saveFile(new Blob([await Vault.exportBackup()], { type: "application/json" }), name);
       settings.set("lastBackup", String(Date.now()));
       info("Backup saved", "The backup is encrypted with your master password. Keep a copy somewhere other than this device: you can restore it here, on another phone, or in SecureCipher on your computer (Password vault → Restore from a backup).");
+    } else if (act === "csv") {
+      const go = await dialog({ title: "Import from another password manager",
+        html: `<p>In the other app (Chrome, Firefox, Samsung Pass, Bitwarden, 1Password, LastPass, KeePass, Proton Pass…), export your passwords as a <b>CSV file</b>, then choose it here.</p>
+          <p class="warn small">⚠ That file holds every password unencrypted. Delete it (and empty the trash) once the import is done.</p>`,
+        buttons: [["Cancel", "ghost", false], ["Choose the CSV file…", "primary", true]] });
+      if (go !== true) return;
+      const f = await pickFile(".csv,text/csv,text/comma-separated-values,text/plain"); if (!f) return;
+      try {
+        if (f.size > SC.MAX_CSV_BYTES) throw new SC.CryptoError("That file is too large to be a password export.");
+        const { entries, skipped: empty } = SC.parsePasswordCsv(await f.text());
+        const [added, dupes] = await addEntries(entries);
+        info("Import complete", `Added ${added} entr${added === 1 ? "y" : "ies"}` +
+          (dupes ? `; ${dupes} ${dupes === 1 ? "was" : "were"} already here` : "") +
+          (empty ? `; skipped ${empty} without a username or password (notes, cards)` : "") +
+          `.\n\nNow delete “${f.name}”: it holds your passwords unencrypted.`);
+      } catch (err) { info("Not imported", errText(err)); }
     } else if (act === "import") {
       const f = await pickFile(".json,application/json"); if (!f) return;
       try {
@@ -1041,15 +1069,7 @@
             password: String(d.password || ""), notes: String(d.notes || "") });
         }
         key.fill(0);
-        // entries already in this vault (same site, username, password, notes) are skipped
-        const fp = (e) => JSON.stringify([e.site.trim().toLowerCase(), e.username, e.password, e.notes || ""]);
-        const have = new Set((await Vault.list()).map(fp));
-        let added = 0, skipped = 0;
-        for (const it of items) {
-          if (have.has(fp(it))) { skipped++; continue; }
-          await Vault.save(it); have.add(fp(it)); added++;
-        }
-        await refreshList();
+        const [added, skipped] = await addEntries(items);
         info("Import complete", `Added ${added} entr${added === 1 ? "y" : "ies"}` +
           (skipped ? `; ${skipped} ${skipped === 1 ? "was" : "were"} already here.` : "."));
       } catch (err) { info("Import failed", errText(err)); }

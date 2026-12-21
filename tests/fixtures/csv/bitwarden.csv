@@ -1,0 +1,4 @@
+﻿folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp
+﻿Work,,login,Jira,team account,,0,https://jira.example.com,mubashir.s,J1ra!,JBSWY3DPEHPK3PXP
+﻿,,note,My secure note,just a note,,0,,,,
+﻿,1,login,Netflix,,,0,https://www.netflix.com,mub@example.com,n3tfl1x,

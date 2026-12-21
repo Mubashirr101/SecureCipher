@@ -592,5 +592,73 @@
   SC.utf8 = (s) => te.encode(s);
   SC.fromUtf8 = (b) => new TextDecoder().decode(b);
 
+  // ------------------------------------------------------------------ CSV import (importers.py)
+  // Same rules as the desktop app; tests/fixtures/csv holds the shared test files.
+  SC.MAX_CSV_BYTES = 20 * 1024 * 1024;
+  function csvRows(text) {
+    const rows = []; let row = [], field = "", i = 0, quoted = false;
+    while (i < text.length) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } quoted = false; i++; continue; }
+        field += c; i++; continue;
+      }
+      if (c === '"' && field === "") { quoted = true; i++; continue; }
+      if (c === ",") { row.push(field); field = ""; i++; continue; }
+      if (c === "\r" || c === "\n") {
+        row.push(field); rows.push(row); row = []; field = "";
+        i += c === "\r" && text[i + 1] === "\n" ? 2 : 1; continue;
+      }
+      field += c; i++;
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  const COLS = {
+    site: ["name", "title", "account"],
+    url: ["url", "login_uri", "web site", "website", "uri", "login_url", "hostname"],
+    user: ["username", "login_username", "login name", "user name", "user", "login", "username1"],
+    email: ["email", "e-mail", "username2"],
+    password: ["password", "login_password", "pass"],
+    notes: ["notes", "note", "extra", "comments", "comment"],
+    totp: ["totp", "login_totp", "otpauth", "otp", "otpsecret"],
+  };
+  const NOT_A_URL = new Set(["http://sn", "http://", "https://"]);
+  const hostOf = (url) => {
+    let h = "";
+    try { h = new URL(url.includes("://") ? url : "https://" + url).hostname; } catch (e) { h = ""; }
+    return h.startsWith("www.") ? h.slice(4) : h;
+  };
+  SC.parsePasswordCsv = (text) => {
+    if (te.encode(text).length > SC.MAX_CSV_BYTES) throw new CryptoError("That file is too large to be a password export.");
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const rows = csvRows(text).filter((r) => r.some((c) => c.trim()));
+    if (!rows.length) throw new CryptoError("That file is empty.");
+    const header = rows[0].map((h) => h.trim().toLowerCase());
+    const idx = {};
+    for (const [k, names] of Object.entries(COLS)) {
+      idx[k] = null;
+      for (const n of names) if (header.includes(n)) { idx[k] = header.indexOf(n); break; }
+    }
+    if (idx.password === null) throw new CryptoError("This doesn't look like a password export: it has no password column. " +
+      "Export your passwords as CSV from the other app, and choose that file.");
+    const get = (row, k) => (idx[k] === null || idx[k] >= row.length ? "" : row[idx[k]].replace(/\r\n?/g, "\n"));
+    const entries = []; let skipped = 0;
+    for (const row of rows.slice(1)) {
+      const username = get(row, "user").trim() || get(row, "email").trim();
+      const password = get(row, "password");
+      if (!username && !password) { skipped++; continue; }
+      let url = get(row, "url").trim();
+      if (NOT_A_URL.has(url.toLowerCase())) url = "";
+      const site = get(row, "site").trim() || hostOf(url) || url || "(no name)";
+      const notes = [get(row, "notes").trim()];
+      if (url) notes.push("URL: " + url);
+      const totp = get(row, "totp").trim();
+      if (totp) notes.push("TOTP secret: " + totp);
+      entries.push({ site, username, password, notes: notes.filter(Boolean).join("\n") });
+    }
+    return { entries, skipped };
+  };
+
   root.SCCore = SC;
 })(typeof window !== "undefined" ? window : globalThis);

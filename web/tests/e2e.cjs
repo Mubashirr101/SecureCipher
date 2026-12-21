@@ -305,6 +305,32 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
     "desktop entries open on the phone with the same master password");
   await page.click("#entryBack");
 
+  console.log("Import from other password managers");
+  const CSV = path.join(__dirname, "..", "..", "tests", "fixtures", "csv");
+  const expected = JSON.parse(fs.readFileSync(path.join(CSV, "expected.json"), "utf8"));
+  const parsed = await page.evaluate((files) => Object.fromEntries(Object.entries(files).map(([n, t]) => {
+    try { return [n, SCCore.parsePasswordCsv(t)]; } catch (e) { return [n, { error: e.message }]; }
+  })), Object.fromEntries(Object.keys(expected).map((n) => [n, fs.readFileSync(path.join(CSV, n), "utf8")])));
+  const csvBad = Object.keys(expected).filter((n) => expected[n].error ? !(parsed[n].error || "").includes(expected[n].error)
+    : JSON.stringify(parsed[n]) !== JSON.stringify({ entries: expected[n].entries, skipped: expected[n].skipped }));
+  check(csvBad.length === 0, "CSV exports read exactly as on the desktop " + csvBad.join(" "));
+  const importCsv = async (name) => {
+    await page.click("#vaultMenuBtn");
+    await page.click('#vaultMenu [data-act="csv"]');
+    const [fc] = await Promise.all([page.waitForEvent("filechooser"), page.click('#dlgBtns button[value="true"]')]);
+    await fc.setFiles(path.join(CSV, name));
+    await page.waitForFunction(() => /Import complete|Not imported/.test(document.querySelector("#dlgTitle").textContent));
+    const msg = await page.textContent("#dlgBody");
+    await page.click("#dlgBtns button");
+    return msg;
+  };
+  const before = await page.locator("#entryList li").count();
+  const csvMsg = await importCsv("bitwarden.csv");
+  check(/Added 2 entries; skipped 1 without a username/.test(csvMsg) && /delete “bitwarden\.csv”/.test(csvMsg), "Bitwarden CSV imported, with a reminder to delete it");
+  check(/Added 0 entries; 2 were already here/.test(await importCsv("bitwarden.csv")), "importing the CSV again adds no duplicates");
+  check(await page.locator("#entryList li").count() === before + 2, "imported entries are listed");
+  check(/no password column/.test(await importCsv("not-passwords.csv")), "a CSV that isn't a password export is refused");
+
   console.log("Settings & theme");
   await page.click('#settingsBtn');
   await page.click('#themeSeg [data-v="light"]');

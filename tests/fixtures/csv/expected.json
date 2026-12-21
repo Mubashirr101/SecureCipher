@@ -1,0 +1,23 @@
+{
+  "chrome.csv": {"skipped": 0, "entries": [
+    {"site": "github.com", "username": "mubashir", "password": "gh,pa\"ss ✓", "notes": "URL: https://github.com/login"},
+    {"site": "Bank", "username": "mub@example.com", "password": "B4nk-pass", "notes": "two lines\nof notes\nURL: https://bank.example.com/"},
+    {"site": "android.example.org", "username": "phone", "password": "ph-pass", "notes": "URL: https://android.example.org/"}]},
+  "firefox.csv": {"skipped": 0, "entries": [
+    {"site": "reddit.com", "username": "redditor", "password": "r3ddit", "notes": "URL: https://www.reddit.com"},
+    {"site": "mail.example.com", "username": "", "password": "only-password", "notes": "URL: https://mail.example.com:8443"}]},
+  "bitwarden.csv": {"skipped": 1, "entries": [
+    {"site": "Jira", "username": "mubashir.s", "password": "J1ra!", "notes": "team account\nURL: https://jira.example.com\nTOTP secret: JBSWY3DPEHPK3PXP"},
+    {"site": "Netflix", "username": "mub@example.com", "password": "n3tfl1x", "notes": "URL: https://www.netflix.com"}]},
+  "keepassxc.csv": {"skipped": 0, "entries": [
+    {"site": "Wi-Fi", "username": "", "password": "wifi-passphrase-123", "notes": "Home router"},
+    {"site": "Gmail", "username": "mub@gmail.example", "password": "gm@il", "notes": "URL: https://accounts.google.com"}]},
+  "lastpass.csv": {"skipped": 1, "entries": [
+    {"site": "Twitter", "username": "skmubashir", "password": "tw1tter", "notes": "URL: https://twitter.com"}]},
+  "protonpass.csv": {"skipped": 0, "entries": [
+    {"site": "Proton", "username": "mub@proton.example", "password": "pr0ton", "notes": "URL: https://account.proton.me"}]},
+  "duplicate.csv": {"skipped": 0, "entries": [
+    {"site": "Duplicate site", "username": "same", "password": "same-pass", "notes": ""},
+    {"site": "Duplicate site", "username": "same", "password": "same-pass", "notes": ""}]},
+  "not-passwords.csv": {"error": "password column"}
+}

@@ -1,0 +1,5 @@
+name,url,username,password,note
+github.com,https://github.com/login,mubashir,"gh,pa""ss ✓",
+Bank,https://bank.example.com/,mub@example.com,B4nk-pass,"two lines
+of notes"
+,https://android.example.org/,phone,ph-pass,

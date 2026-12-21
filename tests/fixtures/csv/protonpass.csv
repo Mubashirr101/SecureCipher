@@ -1,0 +1,2 @@
+type,name,url,email,username,password,note,totp,createTime,modifyTime,vault
+login,Proton,https://account.proton.me,mub@proton.example,,pr0ton,,,1700000000,1700000000,Personal

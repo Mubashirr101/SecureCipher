@@ -210,6 +210,7 @@ class VaultView(QWidget):
         menu = QMenu(more)
         menu.addAction("Export backup…", self.export_backup)
         menu.addAction("Import entries from a backup…", self.import_backup)
+        menu.addAction("Import from another password manager (CSV)…", self.import_csv)
         menu.addSeparator()
         menu.addAction("Change master password…", self.change_master)
         menu.addAction("Import from SecureCipher 1.x…", self.import_v1)
@@ -437,6 +438,54 @@ class VaultView(QWidget):
                  + (f"; {skipped} {'was' if skipped == 1 else 'were'} already here." if skipped else "."))
 
         run_task(lambda: session.import_backup(b, pw), done,
+                 lambda e: error(self, "Import failed", describe_error(e)))
+
+    def import_csv(self):
+        from ...core.importers import MAX_CSV_BYTES, parse_password_csv
+        if not confirm(self, "Import from another password manager",
+                       "In the other app (Chrome, Firefox, Bitwarden, 1Password, LastPass, KeePass, "
+                       "Proton Pass…), export your passwords as a CSV file, then choose it here.\n\n"
+                       "That file holds every password unencrypted: delete it once the import is done.",
+                       yes="Choose the CSV file…"):
+            return
+        path, _ = QFileDialog.getOpenFileName(self, "Choose the exported CSV file", "",
+                                              "CSV file (*.csv);;All files (*)")
+        if not path:
+            return
+        try:
+            with open(path, "rb") as f:
+                raw = f.read(MAX_CSV_BYTES + 1)
+            try:
+                text = raw.decode("utf-8")
+            except UnicodeDecodeError:
+                text = raw.decode("cp1252", errors="replace")
+            entries, empty = parse_password_csv(text)
+        except OSError as e:
+            return error(self, "Can't open the file", describe_error(e))
+        except CryptoError as e:
+            return error(self, "Not imported", str(e))
+        session = self.session
+
+        def done(result):
+            added, dupes = result
+            self.refresh_list()
+            msg = f"Added {added} entr{'y' if added == 1 else 'ies'}"
+            if dupes:
+                msg += f"; {dupes} {'was' if dupes == 1 else 'were'} already here"
+            if empty:
+                msg += f"; skipped {empty} without a username or password (notes, cards)"
+            info(self, "Import complete", msg + ".")
+            if confirm(self, "Delete the CSV file?",
+                       f"{path}\n\nholds your passwords unencrypted. Delete it now? "
+                       "(Also empty the recycle bin, and delete any other copies.)",
+                       yes="Delete it", danger=True):
+                try:
+                    os.remove(path)
+                    toast(self, "CSV file deleted")
+                except OSError as e:
+                    error(self, "Not deleted", describe_error(e))
+
+        run_task(lambda: session.add_entries(entries), done,
                  lambda e: error(self, "Import failed", describe_error(e)))
 
     # ---------------------------------------------------------- account

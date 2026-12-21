@@ -287,9 +287,14 @@ class Session:
         importing the same backup twice adds nothing. Returns (added, skipped).
         """
         _key, items = backup.unlock(master)
+        return self.add_entries([data for data, _updated in items])
+
+    def add_entries(self, items):
+        """Add entries (dicts with site, username, password, notes), skipping any already here
+        with the same site, username, password and notes. Returns (added, skipped)."""
         have = {_fingerprint(e.site, e.username, e.password, e.notes) for e in self.entries()}
         added = skipped = 0
-        for data, _updated in items:
+        for data in items:
             fp = _fingerprint(data["site"], data["username"], data["password"], data["notes"])
             if fp in have:
                 skipped += 1
@@ -298,7 +303,6 @@ class Session:
             have.add(fp)
             added += 1
         return added, skipped
-
 
 def _entry_json(d: dict) -> bytes:
     return json.dumps({"site": d["site"], "username": d["username"],
