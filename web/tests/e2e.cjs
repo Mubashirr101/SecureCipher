@@ -25,13 +25,32 @@ function serve() {
   return new Promise((r) => srv.listen(0, "127.0.0.1", () => r(srv)));
 }
 
+// A fake camera that films a QR code: a short Y4M video (grey frames) Chromium plays as the webcam.
+const CAMERA_TEXT = "camera-scanned key ✓ " + "x".repeat(40);
+function qrVideo(file, text) {
+  const qrcode = require("../src/vendor/qrcode-generator.js");
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+  const q = qrcode(0, "M"); q.addData(text, "Byte"); q.make();
+  const W = 640, H = 480, n = q.getModuleCount(), cell = Math.floor(380 / n);
+  const ox = Math.floor((W - n * cell) / 2), oy = Math.floor((H - n * cell) / 2);
+  const y = Buffer.alloc(W * H, 235);
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c))
+    for (let dy = 0; dy < cell; dy++) y.fill(16, (oy + r * cell + dy) * W + ox + c * cell, (oy + r * cell + dy) * W + ox + (c + 1) * cell);
+  const uv = Buffer.alloc((W / 2) * (H / 2) * 2, 128);
+  const frames = [Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420jpeg\n`)];
+  for (let i = 0; i < 10; i++) frames.push(Buffer.from("FRAME\n"), y, uv);
+  fs.writeFileSync(file, Buffer.concat(frames));
+}
+
 let failures = 0;
 const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg); if (!cond) failures++; };
 
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}/`;
-  const browser = await chromium.launch();
+  const camFile = path.join(os.tmpdir(), "sc-e2e-qr.y4m");
+  qrVideo(camFile, CAMERA_TEXT);
+  const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-video-capture=${camFile}`] });
   const ctx = await browser.newContext({ ...devices["Pixel 7"], acceptDownloads: true, permissions: ["clipboard-read", "clipboard-write"] });
   const page = await ctx.newPage();
   const errors = [];
@@ -70,6 +89,44 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
   await page.click("#textGen");
   const key = await page.inputValue("#textSecret");
   check(key.length === 44, "generated key is 44 characters");
+
+  console.log("QR codes");
+  await page.click("#textQR");
+  await page.click('#dlgBtns button[value="show"]');
+  await page.waitForSelector("#dlgBody canvas.qr");
+  check(/Anyone who sees/.test(await page.textContent("#dlgBody")), "showing a key as QR warns about onlookers");
+  await shot("02b-qr-show");
+  const qrPng = await download('#dlgBtns button[value="save"]');
+  check(fs.readFileSync(qrPng).subarray(1, 4).toString() === "PNG", "QR code saves as a PNG");
+  await page.fill("#textSecret", "");
+  await page.click("#textQR");   // empty field: goes straight to scanning
+  await page.waitForFunction(() => /Point the camera|Couldn't open/.test(document.querySelector("#qrMsg").textContent));
+  await shot("02c-qr-scan");
+  await page.waitForFunction(() => !document.querySelector("#dlg").open, null, { timeout: 15000 });
+  check(await page.inputValue("#textSecret") === CAMERA_TEXT, "camera scan reads a QR code into the key field");
+  // from here on the camera is refused, as if the permission was denied
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(Object.assign(new Error("denied"), { name: "NotAllowedError" })); });
+  await page.fill("#textSecret", "");
+  await page.click("#textQR");
+  await page.waitForFunction(() => /permission denied/.test(document.querySelector("#qrMsg").textContent));
+  check(true, "a refused camera falls back to choosing a picture");
+  const [qfc] = await Promise.all([page.waitForEvent("filechooser"), page.click('#dlgBtns button[value="pic"]')]);
+  await qfc.setFiles(qrPng);
+  await page.waitForFunction((k) => document.querySelector("#textSecret").value === k || document.querySelector("#dlg").open && /QR/.test(document.querySelector("#dlgTitle").textContent), key);
+  check(await page.inputValue("#textSecret") === key, "scanning a saved QR picture restores the key");
+  fs.writeFileSync(path.join(tmp, "noqr.png"), fs.readFileSync(path.join(__dirname, "..", "src", "icons", "favicon-64.png")));
+  await page.click("#textScan");
+  const [qfc2] = await Promise.all([page.waitForEvent("filechooser"), page.click('#dlgBtns button[value="pic"]')]);
+  await qfc2.setFiles(path.join(tmp, "noqr.png"));
+  await page.waitForFunction(() => /No QR code found/.test(document.querySelector("#dlgTitle").textContent));
+  check(true, "a picture without a QR code says so");
+  await page.click("#dlgBtns button");
+  await page.evaluate(() => { document.querySelector("#textOut").value = "x".repeat(3000); });
+  await page.click("#textQRout");
+  await page.waitForFunction(() => /No QR code/.test(document.querySelector("#dlgTitle").textContent));
+  check(/too long/.test(await page.textContent("#dlgBody")), "text too long for a QR code is refused clearly");
+  await page.click("#dlgBtns button");
+  await page.evaluate(() => { document.querySelector("#textOut").value = ""; });
 
   console.log("RSA");
   await page.click('#textMethod [data-v="rsa"]');

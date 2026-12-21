@@ -156,9 +156,15 @@ dialog { background: var(--surface); color: var(--text); border: 1px solid var(-
   padding: 18px; width: min(440px, calc(100vw - 32px)); }
 dialog::backdrop { background: rgba(0,0,0,.55); }
 dialog h3 { margin: 0 0 8px; } dialog p { margin: 4px 0 10px; }
+.qrbox { display: flex; justify-content: center; }
+canvas.qr { width: min(300px, 70vw); height: auto; image-rendering: pixelated; border-radius: 8px; }
+.qrcam { position: relative; border-radius: 10px; overflow: hidden; background: #000; aspect-ratio: 1; }
+.qrcam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qrcam i { position: absolute; inset: 18%; border: 3px solid rgba(255,255,255,.85); border-radius: 12px; }
 #dlgBody { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 #toast { position: fixed; left: 50%; bottom: calc(90px + var(--safe-b)); transform: translateX(-50%) translateY(20px); opacity: 0;
   background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: .9rem;
   pointer-events: none; transition: .2s; z-index: 20; max-width: calc(100vw - 32px); text-align: center; }
 #toast.show { opacity: 1; transform: translateX(-50%); }
 @media (min-width: 900px) { #toast { bottom: 30px; left: calc(50% + 110px); } }
+#dlgBtns { flex-wrap: wrap; }

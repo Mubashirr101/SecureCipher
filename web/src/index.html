@@ -72,7 +72,7 @@
         </div>
         <div data-method="aes">
           <label class="lbl" for="textSecret">Key or passphrase</label>
-          <div class="row"><div class="secret"><input id="textSecret" type="password" autocomplete="off" spellcheck="false" class="mono" placeholder="Passphrase or generated key"><button class="eye" aria-label="Show"></button></div><button class="btn" id="textGen">Generate</button></div>
+          <div class="row"><div class="secret"><input id="textSecret" type="password" autocomplete="off" spellcheck="false" class="mono" placeholder="Passphrase or generated key"><button class="eye" aria-label="Show"></button></div><button class="btn" id="textGen">Generate</button><button class="btn" id="textQR" aria-label="QR code">QR</button></div>
           <p class="hint">Use 8+ characters, or generate a random key and share it securely. Anyone with it can read the message.</p>
         </div>
         <div data-method="rsa" class="hidden">
@@ -89,12 +89,12 @@
         </div>
       </div>
       <div class="card">
-        <div class="cardhead"><b>Input</b><span><button class="btn ghost" id="textPaste">Paste</button><button class="btn ghost" id="textClear">Clear</button></span></div>
+        <div class="cardhead"><b>Input</b><span><button class="btn ghost" id="textScan">Scan QR</button><button class="btn ghost" id="textPaste">Paste</button><button class="btn ghost" id="textClear">Clear</button></span></div>
         <textarea id="textIn" rows="6" placeholder="Type or paste the text to encrypt or decrypt…"></textarea>
         <div class="row"><button class="btn primary grow" id="textEnc">Encrypt</button><button class="btn grow" id="textDec">Decrypt</button></div>
       </div>
       <div class="card">
-        <div class="cardhead"><b>Result</b><span><button class="btn ghost" id="textSwap">Use as input</button><button class="btn ghost" id="textShare">Share</button><button class="btn ghost" id="textCopy">Copy</button></span></div>
+        <div class="cardhead"><b>Result</b><span><button class="btn ghost" id="textSwap">Use as input</button><button class="btn ghost" id="textQRout">QR</button><button class="btn ghost" id="textShare">Share</button><button class="btn ghost" id="textCopy">Copy</button></span></div>
         <textarea id="textOut" rows="6" readonly class="mono" placeholder="The result appears here."></textarea>
         <div class="progress hidden" id="textProg"><div></div></div>
         <p class="status" id="textStatus"></p>
@@ -115,7 +115,7 @@
       </div>
       <div class="card">
         <b>2. Key or passphrase</b>
-        <div class="row"><div class="secret"><input id="fileSecret" type="password" autocomplete="off" spellcheck="false" class="mono" placeholder="Passphrase or generated key"><button class="eye" aria-label="Show"></button></div><button class="btn" id="fileGen">Generate</button></div>
+        <div class="row"><div class="secret"><input id="fileSecret" type="password" autocomplete="off" spellcheck="false" class="mono" placeholder="Passphrase or generated key"><button class="eye" aria-label="Show"></button></div><button class="btn" id="fileGen">Generate</button><button class="btn" id="fileQR" aria-label="QR code">QR</button></div>
         <p class="hint">You need exactly the same key or passphrase to decrypt. If you lose it, the file cannot be recovered.</p>
       </div>
       <div class="card">
@@ -248,7 +248,7 @@
       <div class="card">
         <b id="aboutTitle">About SecureCipher</b>
         <p class="muted">Hey there! 👋 I'm <b>Mubashir Shaikh</b>, the developer behind SecureCipher. I wanted a tool that puts privacy first and makes strong encryption, steganography and a password manager easy for everyone.<br><br>Happy encrypting! 🔒</p>
-        <p class="hint">GPL-3.0 licensed. Uses scrypt-js (MIT). This app makes no network connections: its security policy forbids them.</p>
+        <p class="hint">GPL-3.0 licensed. Uses scrypt-js (MIT), qrcode-generator (MIT) and jsQR (Apache-2.0). This app makes no network connections: its security policy forbids them.</p>
         <div class="row wrap">
           <a class="btn" href="https://github.com/Mubashirr101/securecipher" target="_blank" rel="noopener">Source code</a>
           <a class="btn" href="https://github.com/Mubashirr101/securecipher/releases/latest" target="_blank" rel="noopener">Desktop app</a>
@@ -263,6 +263,8 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>/*@inline vendor/scrypt.js*/</script>
+<script>/*@inline vendor/qrcode-generator.js*/</script>
+<script>/*@inline vendor/jsQR.js*/</script>
 <script>/*@inline core.js*/</script>
 <script>/*@inline app.js*/</script>
 </body>

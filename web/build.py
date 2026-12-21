@@ -69,7 +69,9 @@ def build(out: Path, version: str) -> None:
 
     scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
     styles = re.findall(r"<style>(.*?)</style>", html, flags=re.S)
-    if "<script " in html or 'style="' in html:
+    # check the markup only: library code may contain such text inside its own strings
+    shell = re.sub(r"<script>.*?</script>", "", html, flags=re.S)
+    if "<script " in shell or 'style="' in shell:
         sys.exit("external scripts or inline style attributes are not allowed by the CSP")
     csp = "; ".join([
         "default-src 'none'",

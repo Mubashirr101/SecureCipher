@@ -190,6 +190,126 @@
     return v === "submit" ? $("#dlgPw").value : null;
   }
 
+  // ================================================================ QR codes
+  // Draws with qrcode-generator and reads with jsQR (both inlined, no network). Text goes in as
+  // UTF-8 bytes; the largest QR code holds 2953 bytes at the lowest error correction.
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+  const QR_MAX = 2953;
+  function qrCanvas(text) {
+    const n = SC.utf8(text).length;
+    if (!n) throw new Error("There is nothing to show.");
+    if (n > QR_MAX) throw new Error(`That is too long for a QR code (${n} bytes; the most is ${QR_MAX}). Save or share it as a file instead.`);
+    const q = qrcode(0, n > 2331 ? "L" : "M");
+    q.addData(text, "Byte"); q.make();
+    const count = q.getModuleCount(), quiet = 4, size = count + quiet * 2;
+    const scale = Math.max(2, Math.floor(1000 / size));
+    const c = document.createElement("canvas");
+    c.width = c.height = size * scale;
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = "#000";
+    for (let r = 0; r < count; r++) for (let col = 0; col < count; col++)
+      if (q.isDark(r, col)) g.fillRect((col + quiet) * scale, (r + quiet) * scale, scale, scale);
+    c.className = "qr";
+    return c;
+  }
+  async function showQR(title, text, note = "") {
+    let canvas;
+    try { canvas = qrCanvas(text); } catch (e) { return info("No QR code", e.message); }
+    await dialog({
+      title, html: (note ? `<p class="${/secret|private|anyone/i.test(note) ? "warn" : "muted"} small">${esc(note)}</p>` : "") + `<div class="qrbox"></div>`,
+      buttons: [["Save image", "", "save"], ["Close", "primary", true]],
+      onOpen: (body) => $(".qrbox", body).appendChild(canvas),
+    }).then(async (v) => {
+      if (v === "save") canvas.toBlob((b) => b && Platform.saveFile(b, "securecipher-qr.png").catch((e) => info("Not saved", errText(e))), "image/png");
+    });
+  }
+  function decodeQR(img) {
+    const code = jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
+    if (!code) return null;
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(code.binaryData)); }
+    catch (e) { return code.data; }
+  }
+  async function qrFromImage(file) {
+    const bmp = await createImageBitmap(file);
+    // big photos are scaled down: jsQR is slow on huge images and doesn't need the detail
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+    return decodeQR(g.getImageData(0, 0, c.width, c.height));
+  }
+  // Scans with the camera (or reads a picture of a QR code). Resolves to the text, or null.
+  function scanQR(title = "Scan a QR code") {
+    return new Promise((resolve) => {
+      let stream = null, timer = 0, done = false, scanned = null;
+      const stop = () => {
+        done = true; clearTimeout(timer);
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      };
+      const camOk = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+      dialog({
+        title,
+        html: `<div class="qrcam${camOk ? "" : " hidden"}"><video playsinline muted></video><i></i></div>
+          <p class="status" id="qrMsg">${camOk ? "Starting the camera…" : "No camera here: choose a picture of the QR code instead."}</p>`,
+        buttons: [["Cancel", "ghost", false], ["From a picture…", "", "pic"]],
+        onOpen: async (body) => {
+          if (!camOk) return;
+          const video = $("video", body), msg = $("#qrMsg", body);
+          try {
+            const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+            if (done) { s.getTracks().forEach((t) => t.stop()); return; }
+            stream = s; video.srcObject = s; await video.play();
+            setStatus(msg, "Point the camera at the QR code.");
+          } catch (e) {
+            setStatus(msg, "Couldn't open the camera" + (e && e.name === "NotAllowedError" ? " (permission denied)" : "") + ". Choose a picture instead.", "warn");
+            $(".qrcam", body).classList.add("hidden");
+            return;
+          }
+          const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+          const tick = () => {
+            if (done) return;
+            if (video.readyState >= 2 && video.videoWidth) {
+              const k = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
+              c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k);
+              g.drawImage(video, 0, 0, c.width, c.height);
+              const text = decodeQR(g.getImageData(0, 0, c.width, c.height));
+              if (text !== null) { scanned = text; stop(); $("#dlgBtns button").click(); return; }
+            }
+            timer = setTimeout(tick, 120);
+          };
+          tick();
+        },
+      }).then(async (v) => {
+        stop();
+        if (scanned !== null) return resolve(scanned);
+        if (v !== "pic") return resolve(null);
+        const f = await pickFile("image/*");
+        if (!f) return resolve(null);
+        try {
+          const text = await qrFromImage(f);
+          if (text === null) { info("No QR code found", "Couldn't find a readable QR code in that picture."); return resolve(null); }
+          resolve(text);
+        } catch (e) { info("Couldn't read the picture", errText(e)); resolve(null); }
+      });
+    });
+  }
+  // A "QR" button beside a key field: show the key as a QR code, or scan one into the field.
+  function qrKeyButton(btn, input, what) {
+    btn.onclick = async () => {
+      const have = input.value !== "";
+      const c = have ? await dialog({ title: "QR code", html: `<p class="muted small">Show this ${what} as a QR code for another phone to scan, or scan one.</p>`,
+        buttons: [["Cancel", "ghost", false], ["Scan", "", "scan"], ["Show", "primary", "show"]] }) : "scan";
+      if (c === "show") showQR(`Your ${what}`, input.value, `Anyone who sees this code can read your ${what}. Show it only to the person you trust.`);
+      else if (c === "scan") {
+        const t = await scanQR(`Scan a ${what}`);
+        if (t !== null) { input.value = t; input.dispatchEvent(new Event("input")); toast(`${what[0].toUpperCase() + what.slice(1)} scanned`); }
+      }
+    };
+  }
+
   // ================================================================ navigation & theme
   const pages = ["home", "text", "files", "stego", "vault", "settings"];
   function go(name) {
@@ -227,6 +347,10 @@
   $("#textGen").onclick = () => { T.secret.value = SC.generateKey(); showSecret(T.secret); toast("New random key generated. Save it somewhere safe."); };
   $("#textPaste").onclick = async () => { try { T.input.value = await Platform.paste(); } catch (e) { toast("Paste with your keyboard: clipboard access was refused"); } };
   $("#textClear").onclick = () => { T.input.value = ""; };
+  qrKeyButton($("#textQR"), T.secret, "key");
+  $("#textScan").onclick = async () => { const t = await scanQR(); if (t !== null) { T.input.value = t; toast("QR code scanned"); } };
+  $("#textQRout").onclick = () => T.output.value ? showQR("Result as a QR code", T.output.value,
+    "Another phone can scan this to get the text. Encrypted text is safe to show; a decrypted message is not.") : toast("There is no result yet");
   $("#textSwap").onclick = () => { if (T.output.value) { T.input.value = T.output.value; T.output.value = ""; setStatus(T.status, ""); } };
   $("#textCopy").onclick = () => { if (T.output.value) copyPlain(T.output.value); };
   $("#textShare").onclick = async () => {
@@ -294,10 +418,14 @@
       const choice = await dialog({
         title: isPrivate ? "Load your private key" : "Load a public key",
         html: `<p class="muted small">Choose a .pem file, or paste the key text.</p><textarea id="pemPaste" rows="5" class="mono" placeholder="-----BEGIN ${isPrivate ? "PRIVATE" : "PUBLIC"} KEY-----"></textarea>`,
-        buttons: [["Cancel", "ghost", false], ["Choose file…", "", "file"], ["Use pasted key", "primary", "paste"]],
+        buttons: [["Cancel", "ghost", false], ["Scan QR", "", "scan"], ["Choose file…", "", "file"], ["Use pasted key", "primary", "paste"]],
       });
       let pem = "", label = "pasted key";
-      if (choice === "file") {
+      if (choice === "scan") {
+        const t = await scanQR(isPrivate ? "Scan a private key" : "Scan a public key");
+        if (t === null) return;
+        pem = t; label = "scanned key";
+      } else if (choice === "file") {
         const f = await pickFile(".pem,.key,.txt,application/x-pem-file,text/plain");
         if (!f) return;
         if (f.size > 1024 * 1024) return info("Not a key", "That file is too large to be a key.");
@@ -345,9 +473,10 @@
       const c = await dialog({
         title: "Save your new keys",
         html: `<p>Save both files.<br><b>public_key.pem</b>: share this with people who send you messages.<br><b>private_key.pem</b>: keep it secret${pw ? " (protected by your passphrase)" : ""}.</p>`,
-        buttons: [["Done", "ghost", "done"], ["Save public key", "", "pub"], ["Save private key", "primary", "priv"]],
+        buttons: [["Done", "ghost", "done"], ["Public key QR", "", "qr"], ["Save public key", "", "pub"], ["Save private key", "primary", "priv"]],
       });
-      if (c === "pub") await Platform.saveFile(pemBlob(kp.publicPem), "public_key.pem");
+      if (c === "qr") await showQR("Your public key", kp.publicPem, "Let someone scan this to send you encrypted messages. A public key is safe to share.");
+      else if (c === "pub") await Platform.saveFile(pemBlob(kp.publicPem), "public_key.pem");
       else if (c === "priv") await Platform.saveFile(pemBlob(kp.privatePem), "private_key.pem");
       else break;
     }
@@ -368,6 +497,7 @@
   ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) setFile(f); });
+  qrKeyButton($("#fileQR"), F.secret, "key");
   $("#fileGen").onclick = () => { F.secret.value = SC.generateKey(); showSecret(F.secret); toast("New random key generated. Save it somewhere safe."); };
 
   async function runFile(encrypt) {
