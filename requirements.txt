@@ -1,6 +1,6 @@
 # Python 3.11+
-PySide6>=6.5        # GUI
-cryptography>=42.0  # AES-GCM, RSA, scrypt, Fernet (1.x compatibility)
-stegano>=0.11       # LSB image steganography
-Pillow>=10.0        # image handling for steganography
-segno>=1.6           # QR codes for keys (pure Python)
+PySide6>=6.12.1        # GUI
+cryptography>=51.0.1  # AES-GCM, RSA, scrypt, Fernet (1.x compatibility)
+stegano>=3.0.0       # LSB image steganography
+Pillow>=13.0.0        # image handling for steganography
+segno>=1.6.6           # QR codes for keys (pure Python)
