@@ -39,6 +39,10 @@ def dialogs(monkeypatch):
                 monkeypatch.setattr(mod, name, lambda *a, _n=name, **k: seen.append((_n, a[1], a[2])))
         if hasattr(mod, "confirm"):
             monkeypatch.setattr(mod, "confirm", lambda *a, **k: True)
+        if hasattr(mod, "offer"):
+            monkeypatch.setattr(mod, "offer", lambda *a, **k: seen.append(("offer", a[1], a[2])) and False)
+        if hasattr(mod, "show_qr"):
+            monkeypatch.setattr(mod, "show_qr", lambda *a, **k: seen.append(("qr", a[1], a[2])))
     return seen
 
 
@@ -175,7 +179,7 @@ def test_keypair_generation_writes_files(qapp, window, dialogs, monkeypatch, tmp
     assert core_rsa.private_key_is_encrypted(priv)
     core_rsa.load_private_key(priv, "keypass123")
     core_rsa.load_public_key((tmp_path / "public_key.pem").read_bytes())
-    assert dialogs[-1][0] == "info"
+    assert dialogs[-1][:2] == ("offer", "Keys created")
 
 
 # --------------------------------------------------------------------- files
@@ -437,3 +441,25 @@ def test_vault_backup_buttons(qapp, window, dialogs, monkeypatch, tmp_path):
     out.with_suffix(".txt").write_text("hello")
     a.restore()
     assert dialogs[-1][1] == "Can't open the backup"
+
+
+def test_qr_codes(qapp, window, dialogs):
+    from securecipher.ui import widgets
+    img = widgets.qr_image("hello ✓")
+    assert img.width() == img.height() and img.width() >= 200
+    with pytest.raises(ValueError, match="too long"):
+        widgets.qr_image("x" * (widgets.QR_MAX_BYTES + 1))
+    widgets.qr_image("x" * widgets.QR_MAX_BYTES)       # the largest that fits
+    with pytest.raises(ValueError):
+        widgets.qr_image("")
+    p = window.pages[1]
+    p.secret.setText("")
+    p._key_qr()
+    assert not [d for d in dialogs if d[0] == "qr"]     # nothing to show yet
+    p.secret.setText("k" * 44)
+    p._key_qr()
+    assert dialogs[-1] == ("qr", "Your key", "k" * 44)
+    f = window.pages[2]
+    f.secret.setText("file key")
+    f._key_qr()
+    assert dialogs[-1] == ("qr", "Your key", "file key")

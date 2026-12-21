@@ -14,7 +14,7 @@ from ...core.text import decrypt_text, encrypt_text, vigenere
 from .. import theme as theme_mod
 from ..widgets import (
     Card, Page, SecretField, Segmented, button, copy_plain, describe_error, error, field,
-    hbox, info, label, run_task, toast, vbox,
+    hbox, info, label, offer, run_task, show_qr, toast, vbox,
 )
 
 AES, RSA, VIG = range(3)
@@ -121,7 +121,8 @@ class TextPage(Page):
         self.secret = SecretField("Passphrase or generated key", mono=True)
         aes_opts = QWidget()
         aes_opts.setLayout(vbox(
-            field("Key or passphrase", hbox(self.secret, button("Generate key", slot=self._gen_key)),
+            field("Key or passphrase", hbox(self.secret, button("Generate key", slot=self._gen_key),
+                                                  button("QR", slot=self._key_qr, tooltip="Show the key as a QR code")),
                   "Use a passphrase of 8+ characters, or generate a random key and share it "
                   "securely with the recipient. Anyone with it can read the message."),
             spacing=8))
@@ -183,6 +184,7 @@ class TextPage(Page):
         out_card = Card()
         out_card.add(hbox(label("Result", "cardTitle"), None,
                           button("Use as input", "ghost", self._swap, "Move the result to the input box"),
+                          button("QR", "ghost", self._out_qr, "Show the result as a QR code"),
                           button("Copy", "ghost", self._copy)))
         out_card.add(self.output)
         out_card.add(self.status)
@@ -202,6 +204,18 @@ class TextPage(Page):
         self.secret.setText(generate_key())
         self.secret.reveal(True)
         toast(self, "New random key generated. Save it somewhere safe.")
+
+    def _key_qr(self):
+        if not self.secret.text():
+            return toast(self, "Type or generate a key first")
+        show_qr(self, "Your key", self.secret.text(),
+                "Anyone who sees this code can read your key. Show it only to the person you trust.", danger=True)
+
+    def _out_qr(self):
+        if not self.output.toPlainText():
+            return toast(self, "There is no result yet")
+        show_qr(self, "Result as a QR code", self.output.toPlainText(),
+                "Encrypted text is safe to show; a decrypted message is not.")
 
     def _paste(self):
         from PySide6.QtWidgets import QApplication
@@ -311,12 +325,15 @@ class TextPage(Page):
             _write_private(priv_path, priv)
             with open(pub_path, "wb") as f:
                 f.write(pub)
-            return folder
+            return pub
 
-        def done(_):
-            info(self, "Keys created",
-                 f"Saved to {folder}:\n\n• public_key.pem: share this with people who send you messages\n"
-                 f"• private_key.pem: keep this secret{' (protected by your passphrase)' if pw else ''}")
+        def done(pub):
+            if offer(self, "Keys created",
+                     f"Saved to {folder}:\n\n• public_key.pem: share this with people who send you messages\n"
+                     f"• private_key.pem: keep this secret{' (protected by your passphrase)' if pw else ''}",
+                     "Show public key as QR"):
+                show_qr(self, "Your public key", pub.decode("ascii"),
+                        "Let someone scan this to send you encrypted messages. A public key is safe to share.")
 
         run_task(work, done, lambda e: error(self, "Key generation failed", describe_error(e)))
 

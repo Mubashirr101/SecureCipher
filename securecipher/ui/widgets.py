@@ -288,6 +288,15 @@ def confirm(parent, title, text, yes="Continue", danger=False) -> bool:
     return box.clickedButton() is ok
 
 
+def offer(parent, title, text, action) -> bool:
+    """An information box with an extra action button. True if the action was chosen."""
+    box = _box(parent, QMessageBox.Information, title, text)
+    act = box.addButton(action, QMessageBox.ActionRole)
+    box.addButton(QMessageBox.Ok)
+    box.exec()
+    return box.clickedButton() is act
+
+
 def toast(parent: QWidget, text: str, ms: int = 2600):
     """A small transient message at the bottom of the window."""
     win = parent.window() if parent else QApplication.activeWindow()
@@ -449,3 +458,71 @@ class StrengthMeter(QWidget):
             col = colors[score] if i < filled else c["surface2"]
             bar.setStyleSheet(f"background: {col}; border-radius: 2px;")
         self.text.setText(text)
+
+
+# ------------------------------------------------------------------ QR codes
+
+QR_MAX_BYTES = 2953   # the most a QR code holds (version 40, lowest error correction)
+
+
+def qr_image(text: str, scale: int = 0):
+    """Render text (as UTF-8) to a black-on-white QImage with a quiet zone. Raises ValueError."""
+    import segno
+    from PySide6.QtGui import QColor, QImage, QPainter
+
+    data = text.encode("utf-8")
+    if not data:
+        raise ValueError("There is nothing to show.")
+    if len(data) > QR_MAX_BYTES:
+        raise ValueError(f"That is too long for a QR code ({len(data)} bytes; the most is "
+                         f"{QR_MAX_BYTES}). Save or share it as a file instead.")
+    qr = segno.make(data, error="m" if len(data) <= 2331 else "l", micro=False, boost_error=False)
+    rows = [list(r) for r in qr.matrix]
+    quiet, n = 4, len(rows)
+    size = n + 2 * quiet
+    scale = scale or max(2, 600 // size)
+    img = QImage(size * scale, size * scale, QImage.Format_RGB32)
+    img.fill(QColor("white"))
+    p = QPainter(img)
+    for y, row in enumerate(rows):
+        for x, dark in enumerate(row):
+            if dark:
+                p.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale, QColor("black"))
+    p.end()
+    return img
+
+
+def show_qr(parent: QWidget, title: str, text: str, note: str = "", danger: bool = False):
+    """A dialog with the text as a QR code, for a phone running SecureCipher to scan."""
+    from PySide6.QtGui import QPixmap
+    from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFileDialog
+
+    try:
+        img = qr_image(text)
+    except ValueError as e:
+        warn(parent, "No QR code", str(e))
+        return
+    dlg = QDialog(parent)
+    dlg.setWindowTitle(title)
+    pic = QLabel()
+    pic.setPixmap(QPixmap.fromImage(img).scaled(360, 360, Qt.KeepAspectRatio, Qt.FastTransformation))
+    pic.setAlignment(Qt.AlignCenter)
+    pic.setObjectName("qrCode")
+    bb = QDialogButtonBox(QDialogButtonBox.Close)
+    save = bb.addButton("Save image…", QDialogButtonBox.ActionRole)
+    bb.rejected.connect(dlg.reject)
+
+    def do_save():
+        path, _ = QFileDialog.getSaveFileName(dlg, "Save QR code", "securecipher-qr.png", "PNG image (*.png)")
+        if path:
+            if not img.save(path, "PNG"):
+                error(dlg, "Not saved", f"Couldn't write {path}.")
+            else:
+                toast(dlg, "Saved")
+
+    save.clicked.connect(do_save)
+    items = [label(note, "warning" if danger else "muted", wrap=True)] if note else []
+    items += [pic, label("Scan it with the SecureCipher app on your phone.", "muted", wrap=True), bb]
+    dlg.setLayout(vbox(*items, spacing=12, margins=(20, 20, 20, 20)))
+    dlg.exec()
+    return dlg

@@ -9,7 +9,7 @@ from ...core import CryptoError, files
 from ...core.keys import generate_key, parse_raw_key
 from ..widgets import (
     Card, Page, SecretField, button, confirm, describe_error, error, field, hbox, info,
-    label, run_task, toast, vbox,
+    label, run_task, show_qr, toast, vbox,
 )
 
 
@@ -75,7 +75,8 @@ class FilesPage(Page):
         self.delete_original.setToolTip("Off by default. The original is removed only after the new "
                                         "file has been fully written.")
         key_card = Card("2. Key or passphrase")
-        key_card.add(field("Key or passphrase", hbox(self.secret, button("Generate key", slot=self._gen_key)),
+        key_card.add(field("Key or passphrase", hbox(self.secret, button("Generate key", slot=self._gen_key),
+                                                     button("QR", slot=self._key_qr, tooltip="Show the key as a QR code")),
                            "You need exactly the same key or passphrase to decrypt. If you lose it, "
                            "the file cannot be recovered."))
         key_card.add(self.delete_original)
@@ -115,6 +116,12 @@ class FilesPage(Page):
         self.secret.setText(generate_key())
         self.secret.reveal(True)
         toast(self, "New random key generated. Save it somewhere safe.")
+
+    def _key_qr(self):
+        if not self.secret.text():
+            return toast(self, "Type or generate a key first")
+        show_qr(self, "Your key", self.secret.text(),
+                "Anyone who sees this code can read your key. Show it only to the person you trust.", danger=True)
 
     def _status(self, text, role="muted"):
         self.status.setText(text)
