@@ -17,7 +17,7 @@ Binaries: https://github.com/Mubashirr101/SecureCipher/releases/download/v%v/Sec
 Builds:
   - versionName: 2.3.0
     versionCode: 20300
-    commit: v2.3.0
+    commit: 8f82afd5cf2ec7da1cc9d15b20af2df1e7494e73
     subdir: android/app
     gradle:
       - yes
