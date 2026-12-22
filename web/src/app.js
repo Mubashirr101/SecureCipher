@@ -483,41 +483,91 @@
   };
 
   // ================================================================ FILES
-  const F = { file: null, result: null, resultName: "", secret: $("#fileSecret"), status: $("#fileStatus"),
+  const F = { items: [], result: null, resultName: "", secret: $("#fileSecret"), status: $("#fileStatus"),
     prog: progress($("#fileProg")), enc: $("#fileEnc"), dec: $("#fileDec") };
   const drop = $("#drop");
-  function setFile(f) {
-    F.file = f; F.result = null;
+  const isEnc = (n) => n.toLowerCase().endsWith(SC.ENCRYPTED_SUFFIX);
+  function setFiles(items, folder = "") {
+    F.items = items; F.folder = folder; F.result = null;
+    const n = items.length, one = n === 1 && !folder;
     $("#fileResult").classList.add("hidden");
-    $("#fileName").textContent = f ? f.name : "Tap to choose a file";
-    $("#fileMeta").textContent = f ? `${f.name.toLowerCase().endsWith(".encrypted") ? "SecureCipher encrypted file" : "File"} · ${humanSize(f.size)} · tap to change` : "or drop it here";
+    $("#fileList").classList.add("hidden"); $("#fileList").innerHTML = "";
+    $("#fileName").textContent = !n ? "Tap to choose files" : one ? items[0].name : folder ? folder : `${n} files`;
+    const size = humanSize(items.reduce((t, it) => t + it.file.size, 0));
+    $("#fileMeta").textContent = !n ? "or drop them here"
+      : `${one ? (isEnc(items[0].name) ? "SecureCipher encrypted file" : "File") : folder ? `Folder, ${n} file${n === 1 ? "" : "s"}` : items.slice(0, 3).map((it) => it.name).join(", ") + (n > 3 ? "…" : "")} · ${size} · tap to change`;
     setStatus(F.status, "");
   }
-  $("#fileInput").onchange = (e) => setFile(e.target.files[0] || null);
+  const setFile = (f) => setFiles(f ? [{ name: f.name, file: f }] : []);
+  const fromInput = (inp) => {
+    const list = [...inp.files], top = list.length && list[0].webkitRelativePath ? list[0].webkitRelativePath.split("/")[0] : "";
+    if (list.length) setFiles(list.map((f) => ({ name: f.webkitRelativePath || f.name, file: f })), top);
+    inp.value = "";   // so choosing the same file again works
+  };
+  $("#fileInput").onchange = (e) => fromInput(e.target);
+  if (!isNative && "webkitdirectory" in $("#fileInput") && matchMedia("(pointer: fine)").matches) {
+    $("#folderPick").classList.remove("hidden");
+    $("#folderPick").onclick = () => {
+      const inp = document.createElement("input");
+      inp.type = "file"; inp.webkitdirectory = true;
+      inp.onchange = () => inp.files.length ? fromInput(inp) : toast("That folder is empty");
+      inp.click();
+    };
+  }
   ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) setFile(f); });
+  async function readEntry(entry, prefix, out) {
+    if (entry.isFile) out.push({ name: prefix + entry.name, file: await new Promise((ok, no) => entry.file(ok, no)) });
+    else {
+      const reader = entry.createReader();
+      for (;;) {   // readEntries returns at most 100 at a time
+        const some = await new Promise((ok, no) => reader.readEntries(ok, no));
+        if (!some.length) break;
+        for (const e of some) await readEntry(e, prefix + entry.name + "/", out);
+      }
+    }
+  }
+  drop.addEventListener("drop", async (e) => {
+    const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+    const plain = [...e.dataTransfer.files].map((f) => ({ name: f.name, file: f }));
+    if (!entries.some((x) => x.isDirectory)) { if (plain.length) setFiles(plain); return; }
+    try {
+      const out = [];
+      for (const x of entries) await readEntry(x, "", out);
+      if (!out.length) return toast("That folder is empty");
+      setFiles(out, entries.length === 1 ? entries[0].name : `${entries.length} items`);
+    } catch (err) { setStatus(F.status, "That folder couldn't be read.", "err"); }
+  });
   qrKeyButton($("#fileQR"), F.secret, "key");
   $("#fileGen").onclick = () => { F.secret.value = SC.generateKey(); showSecret(F.secret); toast("New random key generated. Save it somewhere safe."); };
 
   async function runFile(encrypt) {
-    if (!F.file) return setStatus(F.status, "Choose a file first.", "err");
+    if (!F.items.length) return setStatus(F.status, "Choose a file first.", "err");
     if (!F.secret.value) return setStatus(F.status, "Enter the key or passphrase.", "err");
-    if (encrypt && F.file.name.toLowerCase().endsWith(".encrypted") &&
-        !await confirmDlg("Already encrypted?", "This file looks already encrypted. Encrypt it again?")) return;
-    const secret = F.secret.value, src = F.file;
-    $("#fileResult").classList.add("hidden");
+    if (encrypt && F.items.every((it) => isEnc(it.name)) &&
+        !await confirmDlg("Already encrypted?", "This looks already encrypted. Encrypt it again?")) return;
+    const secret = F.secret.value, items = F.items, single = items.length === 1 && !F.folder;
+    if (!encrypt && !single) return decryptSeveral(items, secret);
+    $("#fileResult").classList.add("hidden"); $("#fileList").classList.add("hidden");
     F.prog.show();
     const verb = encrypt ? "Encrypt" : "Decrypt";
     setStatus(F.status, SC.parseRawKey(secret) ? `${verb}ing…` : "Deriving key from passphrase…");
     try {
       const onProg = (d, t) => { F.prog.set(t ? d / t : 1); setStatus(F.status, `${verb}ing… ${humanSize(d)} of ${humanSize(t)}`); };
       const onKdf = (x) => F.prog.set(x);
-      const out = await busy([F.enc, F.dec], () => encrypt ? SC.encryptFile(src, secret, onProg, onKdf) : SC.decryptFile(src, secret, onProg, onKdf));
+      let name = items[0].name;
+      const out = await busy([F.enc, F.dec], async () => {
+        if (!encrypt) return SC.decryptFile(items[0].file, secret, onProg, onKdf);
+        if (single) return SC.encryptFile(items[0].file, secret, onProg, onKdf);
+        SC.checkNewPassphrase(secret);
+        name = `${F.folder && !/^\d+ items$/.test(F.folder) ? F.folder : "files-" + new Date().toISOString().slice(0, 10)}.zip`;
+        const zip = await SC.zipFiles(items, (d, t) => { F.prog.set(t ? d / t : 1); setStatus(F.status, `Packing… ${humanSize(d)} of ${humanSize(t)}`); });
+        return SC.encryptFile(zip, secret, onProg, onKdf);
+      });
       F.result = out;
-      F.resultName = encrypt ? SC.defaultEncryptedName(src.name) : SC.defaultDecryptedName(src.name);
+      F.resultName = encrypt ? SC.defaultEncryptedName(name) : SC.defaultDecryptedName(name);
       F.prog.set(1);
-      setStatus(F.status, `✓ ${verb}ed: ${F.resultName} (${humanSize(out.size)}). Save or share it below.`, "ok");
+      setStatus(F.status, `✓ ${verb}ed${single ? "" : ` ${items.length} file${items.length === 1 ? "" : "s"} into one`}: ${F.resultName} (${humanSize(out.size)}). Save or share it below.`, "ok");
       $("#fileResult").classList.remove("hidden");
       $("#fileShare").classList.toggle("hidden", !Platform.canShareFiles(out, F.resultName));
     } catch (e) {
@@ -525,6 +575,30 @@
       setStatus(F.status, errText(e), "err");
       if (!(e instanceof SC.CryptoError)) console.error(e);
     }
+  }
+  // Each file is decrypted on its own and gets its own Save button; one bad file doesn't stop the rest.
+  async function decryptSeveral(all, secret) {
+    const items = F.folder ? all.filter((it) => isEnc(it.name)) : all;
+    if (!items.length) return setStatus(F.status, `There are no ${SC.ENCRYPTED_SUFFIX} files in that folder.`, "err");
+    const ul = $("#fileList");
+    ul.innerHTML = ""; ul.classList.remove("hidden"); $("#fileResult").classList.add("hidden");
+    F.prog.show();
+    let good = 0;
+    await busy([F.enc, F.dec], async () => {
+      for (const [i, it] of items.entries()) {
+        setStatus(F.status, `Decrypting ${i + 1} of ${items.length}…`);
+        const li = document.createElement("li"), name = SC.defaultDecryptedName(it.name.split("/").pop());
+        try {
+          const out = await SC.decryptFile(it.file, secret, (d, t) => F.prog.set(t ? d / t : 1), (x) => F.prog.set(x));
+          li.innerHTML = `<span>${esc(name)}<small>${humanSize(out.size)}</small></span><button class="btn">Save</button>`;
+          $("button", li).onclick = () => Platform.saveFile(out, name);
+          good++;
+        } catch (e) { li.innerHTML = `<span>${esc(it.name)}<small class="err">${esc(errText(e))}</small></span>`; }
+        ul.appendChild(li);
+      }
+    });
+    F.prog.set(1);
+    setStatus(F.status, `${good === items.length ? "✓ " : ""}Decrypted ${good} of ${items.length} files.` + (good ? " Save them below." : ""), good === items.length ? "ok" : "err");
   }
   F.enc.onclick = () => runFile(true);
   F.dec.onclick = () => runFile(false);
@@ -1253,16 +1327,27 @@
     }
     if (inf.error) {
       return info("Can't open the file", inf.error === "too-large"
-        ? "This file is too large to open on the phone (512 MB at most)." : "This file couldn't be read.");
+        ? "That is too large to open on the phone (512 MB at most)." : "This file couldn't be read.");
     }
-    const parts = [], CHUNK = 3 * 1024 * 1024;
-    for (let o = 0; o < inf.size; o += CHUNK) {
-      const b = SC.b64decode(window.SCAndroid.incomingRead(o, CHUNK));
-      if (!b || !b.length) { window.SCAndroid.incomingDone(); return info("Can't open the file", "This file couldn't be read."); }
-      parts.push(b);
+    const CHUNK = 3 * 1024 * 1024, got = [];
+    for (const [i, one] of inf.files.entries()) {
+      const parts = [];
+      for (let o = 0; o < one.size; o += CHUNK) {
+        const b = SC.b64decode(window.SCAndroid.incomingRead(i, o, CHUNK));
+        if (!b || !b.length) { window.SCAndroid.incomingDone(); return info("Can't open the file", "This file couldn't be read."); }
+        parts.push(b);
+      }
+      got.push(new File(parts, one.name || "shared-file", { type: one.mime || "application/octet-stream" }));
     }
     window.SCAndroid.incomingDone();
-    const file = new File(parts, inf.name || "shared-file", { type: inf.mime || "application/octet-stream" });
+    if (got.length > 1) {
+      go("files");
+      setFiles(got.map((f) => ({ name: f.name, file: f })));
+      setStatus(F.status, got.every((f) => isEnc(f.name)) ? "Enter the key or passphrase and tap Decrypt."
+        : "Enter a key or passphrase and tap Encrypt: the files are packed into one encrypted file.");
+      return;
+    }
+    const file = got[0];
     const encrypted = /\.encrypted$/i.test(file.name);
     if (/^image\//.test(file.type) && !encrypted) {
       const c = await dialog({

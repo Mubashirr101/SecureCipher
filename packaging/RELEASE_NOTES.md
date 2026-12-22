@@ -14,7 +14,7 @@
 
 **Phone**
 - **Fingerprint / face unlock** for the vault (Android). Turn it on in the vault's *More* menu; the key is kept in the phone's secure hardware, and your master password still works
-- **Share to SecureCipher**: share text, files or pictures from any app into SecureCipher, or open `.enc` files with it
+- **Share to SecureCipher**: share text, files or pictures from any app into SecureCipher, or open `.encrypted` files with it
 - **Scan QR codes** with the camera, or from a picture
 
 **Everywhere**

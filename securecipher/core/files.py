@@ -13,12 +13,16 @@ Output is written to a temporary file next to the destination and only
 renamed into place once everything succeeded, so a failure never leaves a
 half-written file or touches an existing one.
 
+Several files, or a whole folder, are packed into an ordinary .zip that is encrypted as it is
+written (the unencrypted zip never touches the disk). The result is a normal encrypted file.
+
 SecureCipher 1.x files (a single Fernet token, keyed with a Fernet key) can still be decrypted.
 """
 
 import os
 import struct
 import tempfile
+import zipfile
 
 from cryptography.exceptions import InvalidTag
 from cryptography.fernet import Fernet, InvalidToken
@@ -73,45 +77,173 @@ def _same_file(a: str, b: str) -> bool:
     return os.path.abspath(a) == os.path.abspath(b)
 
 
-def encrypt_file(src: str, dest: str, secret: str, progress=None) -> None:
-    """Encrypt `src` into `dest`. `progress(done_bytes, total_bytes)` is called per chunk."""
-    check_new_passphrase(secret)
-    if _same_file(src, dest):
-        raise CryptoError("The output file must be different from the input file.")
-    raw = parse_raw_key(secret)
-    if raw is not None:
-        mode, salt, key = MODE_KEY, bytes(SALT_BYTES), raw
-    else:
-        salt = new_salt()
-        mode, key = MODE_PASSPHRASE, derive_key(secret, salt)
-    prefix = os.urandom(7)
-    header = MAGIC + bytes([mode]) + salt + prefix + struct.pack(">I", CHUNK)
-    aes = AESGCM(key)
-    total = os.path.getsize(src)
-    done = 0
+class _EncryptWriter:
+    """A write-only file object that encrypts what is written to it into `out`."""
 
+    def __init__(self, out, secret: str):
+        raw = parse_raw_key(secret)
+        if raw is not None:
+            mode, salt, key = MODE_KEY, bytes(SALT_BYTES), raw
+        else:
+            salt = new_salt()
+            mode, key = MODE_PASSPHRASE, derive_key(secret, salt)
+        self._out = out
+        self._prefix = os.urandom(7)
+        self._header = MAGIC + bytes([mode]) + salt + self._prefix + struct.pack(">I", CHUNK)
+        self._aes = AESGCM(key)
+        self._buf = bytearray()
+        self._counter = 0
+        out.write(self._header)
+
+    def _emit(self, data: bytes, last: bool):
+        self._out.write(self._aes.encrypt(_nonce(self._prefix, self._counter, last), data, self._header))
+        self._counter += 1
+
+    def write(self, data) -> int:
+        self._buf += data
+        # a full chunk is held back until more data arrives: it might be the last one
+        while len(self._buf) > CHUNK:
+            self._emit(bytes(self._buf[:CHUNK]), False)
+            del self._buf[:CHUNK]
+        return len(data)
+
+    def flush(self):
+        pass
+
+    def finish(self):
+        self._emit(bytes(self._buf), True)
+        self._buf.clear()
+
+
+def _encrypt_to(dest: str, secret: str, produce) -> None:
+    """Encrypt whatever `produce(writer)` writes into `dest`, atomically."""
     out, tmp = _atomic_writer(dest)
     ok = False
     try:
-        out.write(header)
-        with open(src, "rb") as f:
-            counter = 0
-            chunk = f.read(CHUNK)
-            while True:
-                nxt = f.read(CHUNK) if len(chunk) == CHUNK else b""
-                last = not nxt
-                out.write(aes.encrypt(_nonce(prefix, counter, last), chunk, header))
-                done += len(chunk)
-                if progress:
-                    progress(done, total)
-                if last:
-                    break
-                chunk, counter = nxt, counter + 1
+        w = _EncryptWriter(out, secret)
+        produce(w)
+        w.finish()
         out.flush()
         os.fsync(out.fileno())
         ok = True
     finally:
         _finish(out, tmp, dest, ok)
+
+
+def encrypt_file(src: str, dest: str, secret: str, progress=None) -> None:
+    """Encrypt `src` into `dest`. `progress(done_bytes, total_bytes)` is called per chunk."""
+    check_new_passphrase(secret)
+    if _same_file(src, dest):
+        raise CryptoError("The output file must be different from the input file.")
+    total = os.path.getsize(src)
+
+    def produce(w):
+        done = 0
+        with open(src, "rb") as f:
+            while chunk := f.read(CHUNK):
+                w.write(chunk)
+                done += len(chunk)
+                if progress:
+                    progress(done, total)
+        if progress and not done:
+            progress(0, 0)
+
+    _encrypt_to(dest, secret, produce)
+
+
+def unique_name(name: str, taken) -> str:
+    """`name`, or "name (2).ext" and so on if `taken(name)` says it is in use."""
+    if not taken(name):
+        return name
+    head, base = os.path.split(name)
+    suffix = ""
+    if base.lower().endswith(ENCRYPTED_SUFFIX):
+        base, suffix = base[: -len(ENCRYPTED_SUFFIX)], base[-len(ENCRYPTED_SUFFIX):]
+    stem, ext = os.path.splitext(base)
+    n = 2
+    while taken(candidate := os.path.join(head, f"{stem} ({n}){ext}{suffix}")):
+        n += 1
+    return candidate
+
+
+def _raise(e):
+    raise e
+
+
+def collect(paths):
+    """List what is inside the chosen files and folders.
+
+    Returns (files, dirs): files are (path, name in the zip), dirs are names of folders.
+    Links to other folders are not followed. An unreadable folder is an error, never skipped.
+    """
+    found, dirs, used = [], [], set()
+    for path in paths:
+        path = os.path.abspath(path)
+        top = unique_name(os.path.basename(path) or "folder", lambda n: n.lower() in used)
+        used.add(top.lower())
+        if not os.path.isdir(path):
+            found.append((path, top))
+            continue
+        for folder, subdirs, names in os.walk(path, onerror=_raise):
+            subdirs.sort()
+            rel = os.path.relpath(folder, path)
+            inside = top if rel == "." else top + "/" + rel.replace(os.sep, "/")
+            dirs.append(inside)
+            found += [(os.path.join(folder, n), f"{inside}/{n}") for n in sorted(names)]
+    return found, dirs
+
+
+def encrypt_many(paths, dest: str, secret: str, progress=None):
+    """Encrypt files and folders into one encrypted .zip. Returns the list of files packed."""
+    check_new_passphrase(secret)
+    found, dirs = collect(paths)
+    if not found:
+        raise CryptoError("There are no files in there to encrypt.")
+    if any(_same_file(p, dest) for p, _ in found):
+        raise CryptoError("The output file must be different from the input files.")
+    total = sum(os.path.getsize(p) for p, _ in found)
+
+    def produce(w):
+        done = 0
+        with zipfile.ZipFile(w, "w", zipfile.ZIP_DEFLATED, compresslevel=1, strict_timestamps=False) as z:
+            for name in dirs:
+                z.writestr(zipfile.ZipInfo(name + "/"), b"")
+            for path, name in found:
+                info = zipfile.ZipInfo.from_file(path, name, strict_timestamps=False)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                with open(path, "rb") as f, z.open(info, "w") as entry:
+                    while chunk := f.read(CHUNK):
+                        entry.write(chunk)
+                        done += len(chunk)
+                        if progress:
+                            progress(done, total)
+
+    _encrypt_to(dest, secret, produce)
+    return [p for p, _ in found]
+
+
+def delete_sources(packed, roots) -> None:
+    """Remove files that were packed, then the chosen folders if nothing else is left in them."""
+    for p in packed:
+        os.remove(p)
+    for root in roots:
+        if os.path.isdir(root):
+            for folder, _, _ in os.walk(root, topdown=False):
+                try:
+                    os.rmdir(folder)
+                except OSError:
+                    pass   # something new or a link is in there: leave it
+
+
+def encrypted_files_in(paths):
+    """The chosen files, with each folder replaced by the .encrypted files inside it."""
+    out = []
+    for path in paths:
+        if os.path.isdir(path):
+            out += [p for p, _ in collect([path])[0] if p.lower().endswith(ENCRYPTED_SUFFIX)]
+        else:
+            out.append(path)
+    return out
 
 
 def decrypt_file(src: str, dest: str, secret: str, progress=None) -> None:

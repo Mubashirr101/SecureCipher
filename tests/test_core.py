@@ -347,3 +347,47 @@ def test_vault_import_v1(tmp_path):
         vault.import_v1(s, str(tmp_path / "password_manager.db"), str(tmp_path / "secret.key"), "me", "bad")
     n = vault.import_v1(s, str(tmp_path / "password_manager.db"), str(tmp_path / "secret.key"), "me", "oldpw")
     assert n == 1 and s.entries()[0].password == "old secret"
+
+
+def _tree(root):
+    (root / "sub" / "empty").mkdir(parents=True)
+    (root / "a.txt").write_text("alpha")
+    (root / "sub" / "ünï ✓.bin").write_bytes(os.urandom(2 * 1024 * 1024 + 3))
+    (root / "sub" / "zero").write_bytes(b"")
+
+
+def test_encrypt_folder_roundtrip_and_delete(tmp_path):
+    import zipfile
+    from securecipher.core import files
+    folder = tmp_path / "Holiday"
+    _tree(folder)
+    (tmp_path / "other").mkdir()
+    extra = tmp_path / "other" / "Holiday"      # same name as the folder: must not collide
+    extra.write_text("extra")
+    big = (folder / "sub" / "ünï ✓.bin").read_bytes()
+    enc, out = tmp_path / "x.zip.encrypted", tmp_path / "x.zip"
+    seen = []
+    packed = files.encrypt_many([str(folder), str(extra)], str(enc), "folder passphrase", lambda d, t: seen.append((d, t)))
+    assert len(packed) == 4 and seen[-1][0] == seen[-1][1]
+    assert b"a.txt" not in enc.read_bytes()      # names are hidden too
+    files.decrypt_file(str(enc), str(out), "folder passphrase")
+    with zipfile.ZipFile(out) as z:
+        assert z.testzip() is None
+        assert z.read("Holiday/a.txt") == b"alpha" and z.read("Holiday/sub/ünï ✓.bin") == big
+        assert z.read("Holiday (2)") == b"extra" and "Holiday/sub/empty/" in z.namelist()
+    # deleting the originals keeps anything that wasn't packed
+    (folder / "sub" / "new.txt").write_text("arrived later")
+    files.delete_sources(packed, [str(folder), str(extra)])
+    assert [p.name for p in folder.rglob("*")] == ["sub", "new.txt"] and not extra.exists()
+
+
+def test_encrypt_many_failure_leaves_nothing(tmp_path):
+    from securecipher.core import files
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(CryptoError, match="no files"):
+        files.encrypt_many([str(tmp_path / "empty")], str(tmp_path / "o"), "long passphrase")
+    (tmp_path / "a").write_text("a")
+    with pytest.raises(CryptoError, match="different"):
+        files.encrypt_many([str(tmp_path / "a")], str(tmp_path / "a"), "long passphrase")
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a", "empty"]
+

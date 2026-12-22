@@ -238,6 +238,41 @@ def test_files_delete_original_option(qapp, window, dialogs, tmp_path):
     p.delete_original.setChecked(False)
 
 
+def test_files_several_and_folder(qapp, window, dialogs, tmp_path):
+    p = window.pages[2]
+    p.secret.setText("file passphrase 1")
+    a, b = tmp_path / "a.txt", tmp_path / "b.txt"
+    a.write_text("A")
+    b.write_text("B")
+    # one by one
+    p.set_paths([str(a), str(b)])
+    assert not p.pack.isHidden() and "2 files" in p.drop.title.text()
+    p.pack.setChecked(False)
+    p.encrypt()
+    settle(qapp)
+    assert "Encrypted 2 of 2" in p.status.text(), p.status.text()
+    # decrypt both, with one damaged: the good one still comes out, and nothing is overwritten
+    (tmp_path / "b.txt.encrypted").write_bytes(b"SCF2 damaged")
+    p.set_paths([str(tmp_path / "a.txt.encrypted"), str(tmp_path / "b.txt.encrypted")])
+    p.decrypt()
+    settle(qapp)
+    assert (tmp_path / "a (2).txt").read_text() == "A"
+    assert "Decrypted 1 of 2" in p.status.text() and p.status.objectName() == "error"
+    # a folder becomes one file
+    folder = tmp_path / "Docs"
+    folder.mkdir()
+    (folder / "c.txt").write_text("C")
+    p.set_paths([str(folder)])
+    assert p.pack.isHidden()
+    p.delete_original.setChecked(True)
+    p.encrypt()
+    settle(qapp)
+    p.delete_original.setChecked(False)
+    p.pack.setChecked(True)
+    assert (tmp_path / "Docs.zip.encrypted").exists() and not folder.exists(), p.status.text()
+    assert "Encrypted 1 file into Docs.zip.encrypted" in p.status.text()
+
+
 # --------------------------------------------------------------------- stego
 
 def test_stego_flow(qapp, window, dialogs, monkeypatch, tmp_path):

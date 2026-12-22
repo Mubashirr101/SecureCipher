@@ -168,6 +168,32 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
   const decFile = await download("#fileSave");
   check(Buffer.compare(fs.readFileSync(decFile), plain) === 0, "file round trip (multi-chunk)");
 
+  console.log("Several files");
+  const multi = { "one ✓.txt": Buffer.from("first"), "two.bin": plain, "empty": Buffer.alloc(0) };
+  await page.setInputFiles("#fileInput", Object.entries(multi).map(([name, buffer]) => ({ name, mimeType: "application/octet-stream", buffer })));
+  check(await page.textContent("#fileName") === "3 files", "several files can be chosen");
+  await page.click("#fileEnc");
+  await waitStatus("#fileStatus", /Encrypted|rror/);
+  await shot("04b-several");
+  const packed = await download("#fileSave");
+  check(/^files-[\d-]+\.zip\.encrypted$/.test(path.basename(packed)), "packed into one encrypted zip");
+  const py = require("child_process").spawnSync("python3", ["-c", `
+import sys, zipfile
+sys.path.insert(0, sys.argv[1])
+from securecipher.core import files
+files.decrypt_file(sys.argv[2], sys.argv[2] + ".zip", "file passphrase 1")
+z = zipfile.ZipFile(sys.argv[2] + ".zip")
+assert z.testzip() is None
+print(sorted((i.filename, i.file_size) for i in z.infolist()))`, path.join(__dirname, "..", ".."), packed], { encoding: "utf8", env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
+  check(py.stdout.includes("('one ✓.txt', 5)") && py.stdout.includes(`('two.bin', ${plain.length})`) && py.stdout.includes("('empty', 0)"), "the desktop app opens it and the zip is intact " + py.stderr.slice(-300));
+  fs.writeFileSync(path.join(tmp, "bad.encrypted"), "SCF2 damaged");
+  await page.setInputFiles("#fileInput", [encFile, path.join(tmp, "bad.encrypted")]);
+  await page.click("#fileDec");
+  await waitStatus("#fileStatus", /Decrypted \d of/);
+  await shot("04c-decrypt-several");
+  check(/Decrypted 1 of 2/.test(await status("#fileStatus")) && await page.locator("#fileList .err").count() === 1, "a damaged file doesn't stop the others");
+  check(Buffer.compare(fs.readFileSync(await download("#fileList button")), plain) === 0, "each decrypted file can be saved");
+
   console.log("Steganography");
   await page.click('.nav [data-go="stego"]');
   // a cover image with real detail (and some transparency, which must not break extraction)
@@ -392,7 +418,7 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
       bioForget: (user) => { window.__forgot = user; },
       // something shared to the app
       incomingTake: () => { const v = window.__incoming || ""; window.__incoming = null; return v ? JSON.stringify(v) : ""; },
-      incomingRead: (off, len) => { const b = window.__incomingBytes.slice(off, off + len); let s = ""; b.forEach((c) => (s += String.fromCharCode(c))); return btoa(s); },
+      incomingRead: (i, off, len) => { const b = window.__incomingBytes.slice(off, off + len); let s = ""; b.forEach((c) => (s += String.fromCharCode(c))); return btoa(s); },
       incomingDone: () => { window.__incomingDone = true; },
     };
   });
@@ -454,7 +480,7 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
   check(await nPage.inputValue("#textIn") === "SC2:AbCd" && /Decrypt/.test(await nPage.textContent("#textStatus")), "shared encrypted text opens on the Text page");
   await nPage.evaluate(() => {
     window.__incomingBytes = new Uint8Array(5 * 1024 * 1024 + 7).map((_, i) => i & 255);
-    window.__incoming = { kind: "file", name: "report.pdf.encrypted", mime: "application/octet-stream", size: window.__incomingBytes.length };
+    window.__incoming = { kind: "files", files: [{ name: "report.pdf.encrypted", mime: "application/octet-stream", size: window.__incomingBytes.length }] };
     SCApp.incoming();
   });
   await nPage.waitForFunction(() => location.hash === "#files" && /report/.test(document.querySelector("#fileName").textContent));
@@ -466,13 +492,20 @@ const check = (cond, msg) => { console.log((cond ? "  ok   " : "  FAIL ") + msg)
   });
   await nPage.evaluate((bytes) => {
     window.__incomingBytes = new Uint8Array(bytes);
-    window.__incoming = { kind: "file", name: "photo.png", mime: "image/png", size: bytes.length };
+    window.__incoming = { kind: "files", files: [{ name: "photo.png", mime: "image/png", size: bytes.length }] };
     SCApp.incoming();
   }, png);
   await nPage.waitForFunction(() => /Image received/.test(document.querySelector("#dlgTitle").textContent));
   await nPage.click('#dlgBtns button[value="reveal"]');
   await nPage.waitForFunction(() => location.hash === "#stego" && /photo\.png/.test(document.querySelector("#secretPick .imgname").textContent));
   check(true, "shared image can go straight to 'read a hidden message'");
+  await nPage.evaluate(() => {
+    window.__incomingBytes = new Uint8Array([1, 2, 3]);
+    window.__incoming = { kind: "files", files: [{ name: "a.jpg", mime: "image/jpeg", size: 3 }, { name: "b.jpg", mime: "image/jpeg", size: 3 }] };
+    SCApp.incoming();
+  });
+  await nPage.waitForFunction(() => location.hash === "#files" && document.querySelector("#fileName").textContent === "2 files");
+  check(true, "several shared files arrive together");
   await nPage.close();
 
   // desktop size

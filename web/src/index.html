@@ -104,13 +104,13 @@
     <!-- ================================================================ FILES -->
     <section class="page" id="page-files">
       <h2>File encryption</h2>
-      <p class="muted sub">Lock photos, documents or archives with a key or passphrase.</p>
+      <p class="muted sub">Lock photos, documents or archives with a key or passphrase. Choose one file or several at once.</p>
       <div class="card">
-        <b>1. Choose a file</b>
+        <div class="cardhead"><b>1. Choose files</b><button class="btn ghost hidden" id="folderPick">Choose a folder…</button></div>
         <label class="drop" id="drop">
-          <input type="file" id="fileInput" hidden>
-          <span class="drop-title" id="fileName">Tap to choose a file</span>
-          <span class="muted small" id="fileMeta">or drop it here</span>
+          <input type="file" id="fileInput" multiple hidden>
+          <span class="drop-title" id="fileName">Tap to choose files</span>
+          <span class="muted small" id="fileMeta">or drop them here</span>
         </label>
       </div>
       <div class="card">
@@ -120,10 +120,11 @@
       </div>
       <div class="card">
         <b>3. Run</b>
-        <div class="row"><button class="btn primary grow" id="fileEnc">Encrypt file</button><button class="btn grow" id="fileDec">Decrypt file</button></div>
+        <div class="row"><button class="btn primary grow" id="fileEnc">Encrypt</button><button class="btn grow" id="fileDec">Decrypt</button></div>
         <div class="progress hidden" id="fileProg"><div></div></div>
         <p class="status" id="fileStatus"></p>
         <div class="row hidden" id="fileResult"><button class="btn primary grow" id="fileSave">Save</button><button class="btn grow" id="fileShare">Share</button></div>
+        <ul class="entries results hidden" id="fileList"></ul>
       </div>
     </section>
 

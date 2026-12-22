@@ -97,6 +97,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - run: pip install cryptography   # the tests open web-made files with the desktop code
       - name: Build the web app
         run: python web/build.py
       - name: Browser tests (phone emulation)

@@ -171,3 +171,8 @@ canvas.qr { width: min(300px, 70vw); height: auto; image-rendering: pixelated; b
 #dlgBody p.ok { color: var(--success); }
 .entries.health { max-height: 46vh; overflow: auto; margin: 4px 0 0; }
 .entries.health li small.warn { margin: 2px 0 0; font-size: .8rem; color: var(--warning); }
+.entries.results { margin: 10px 0 0; }
+.entries.results li { cursor: default; flex-direction: row; align-items: center; gap: 8px; }
+.entries.results li:hover { background: none; }
+.entries.results li > span { flex: 1; min-width: 0; word-break: break-all; }
+.entries.results li small { display: block; } .entries.results li small.err { color: var(--danger); }

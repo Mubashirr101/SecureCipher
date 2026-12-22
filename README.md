@@ -51,12 +51,12 @@ All releases: [Releases page](https://github.com/Mubashirr101/securecipher/relea
 |---|---|
 | **Text encryption** | AES-256-GCM with a passphrase or a generated key; RSA public-key encryption with signatures; the classic Vigenère cipher for learning |
 | **QR codes** | Show a key, a public key or an encrypted message as a QR code, and scan it with the phone app's camera (or from a picture) |
-| **File encryption** | Files of any size, drag & drop, progress bar. Wrong keys and tampering are detected; nothing is overwritten or deleted without asking |
+| **File encryption** | One file, several, or a whole folder (packed into a single encrypted file that also hides the names). Any size on the desktop, drag & drop, progress bar. Wrong keys and tampering are detected; nothing is overwritten or deleted without asking |
 | **Steganography** | Hide a message inside an image, optionally encrypted with a password |
 | **Password vault** | Encrypted vault with a master password, search, notes, password generator, strength meter, auto-lock, clipboard auto-clear, and encrypted backups you can move between PC and phone |
 | **Password health & import** | Finds weak, reused and old passwords; imports the CSV exports of Chrome, Firefox, Safari, Bitwarden, 1Password, LastPass, KeePass, Proton Pass and others |
 | **Fingerprint unlock** | On Android, unlock the vault with your fingerprint or face; the key never leaves the phone's secure hardware |
-| **Share to SecureCipher** | On Android, share text, files or images from any app straight into SecureCipher, or open `.enc` files with it |
+| **Share to SecureCipher** | On Android, share text, images or any number of files from any app straight into SecureCipher, or open `.encrypted` files with it |
 | **Themes** | Dark and light |
 
 Everything runs locally: nothing is ever sent over the internet.

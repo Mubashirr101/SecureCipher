@@ -496,6 +496,50 @@
     return new Blob(parts, { type: "application/octet-stream" });
   };
 
+  // ------------------------------------------------------------------ several files -> one .zip
+  const CRC = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n; });
+  const uniqueName = (name, used) => {
+    let out = name;
+    const cut = name.lastIndexOf(".") > name.lastIndexOf("/") + 1 ? name.lastIndexOf(".") : name.length;
+    for (let n = 2; used.has(out.toLowerCase()); n++) out = `${name.slice(0, cut)} (${n})${name.slice(cut)}`;
+    used.add(out.toLowerCase());
+    return out;
+  };
+  /** Pack [{ name, file }] into an uncompressed .zip Blob. The files stay on disk: only checksums are computed. */
+  SC.zipFiles = async function (items, progress) {
+    const total = items.reduce((n, it) => n + it.file.size, 0);
+    if (total > 0xf0000000 || items.length > 65000) throw new CryptoError("That is too much for one encrypted file here (4 GB or 65,000 files at most). Use the desktop app, or choose fewer files.");
+    const parts = [], central = [], used = new Set();
+    let offset = 0, done = 0;
+    const le = (...f) => { // [value, bytes] pairs, little endian
+      const out = [];
+      for (const [v, n] of f) for (let i = 0; i < n; i++) out.push((v >>> (8 * i)) & 255);
+      return new Uint8Array(out);
+    };
+    for (const { name, file } of items) {
+      const nm = te.encode(uniqueName(name.replace(/\\/g, "/").replace(/^\/+/, "") || "file", used));
+      let crc = 0xffffffff;
+      for (let o = 0; o < file.size; o += CHUNK) {
+        const b = await readSlice(file, o, Math.min(file.size, o + CHUNK));
+        for (let i = 0; i < b.length; i++) crc = CRC[(crc ^ b[i]) & 255] ^ (crc >>> 8);
+        done += b.length;
+        if (progress) progress(done, total);
+      }
+      crc = (crc ^ 0xffffffff) >>> 0;
+      const t = new Date(file.lastModified || Date.now()), y = Math.min(2107, Math.max(1980, t.getFullYear()));
+      const time = (t.getHours() << 11) | (t.getMinutes() << 5) | (t.getSeconds() >> 1);
+      const date = ((y - 1980) << 9) | ((t.getMonth() + 1) << 5) | t.getDate();
+      // version 2.0, UTF-8 names, stored
+      const meta = le([20, 2], [0x800, 2], [0, 2], [time, 2], [date, 2], [crc, 4], [file.size, 4], [file.size, 4], [nm.length, 2], [0, 2]);
+      parts.push(le([0x04034b50, 4]), meta, nm, file);
+      central.push(le([0x02014b50, 4], [20, 2]), meta, le([0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]), nm);
+      offset += 30 + nm.length + file.size;
+    }
+    const dir = new Blob(central);
+    return new Blob([...parts, dir, le([0x06054b50, 4], [0, 2], [0, 2], [items.length, 2], [items.length, 2], [dir.size, 4], [offset, 4], [0, 2])],
+      { type: "application/zip" });
+  };
+
   async function decryptFernetFile(file, secret, progress) {
     const fkey = b64decode(secret.trim(), true);
     if (!fkey || fkey.length !== 32)

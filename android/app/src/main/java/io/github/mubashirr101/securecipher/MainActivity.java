@@ -2,6 +2,7 @@ package io.github.mubashirr101.securecipher;
 
 import android.Manifest;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ApplicationInfo;
@@ -34,6 +35,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Hosts the SecureCipher web app (web/build.py output, bundled in the APK's assets).
@@ -64,7 +67,7 @@ public class MainActivity extends ComponentActivity {
 
         pickLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
             if (fileCallback == null) return;
-            fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.getResultCode(), r.getData()));
+            fileCallback.onReceiveValue(picked(r.getResultCode(), r.getData()));
             fileCallback = null;
         });
         createLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
@@ -173,6 +176,7 @@ public class MainActivity extends ComponentActivity {
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType(onlyImages(params.getAcceptTypes()) ? "image/*" : "*/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 try {
                     pickLauncher.launch(i);
                     return true;
@@ -210,26 +214,39 @@ public class MainActivity extends ComponentActivity {
 
     /** Text or a file shared to the app ("Share → SecureCipher") or opened with it. */
     @SuppressWarnings("deprecation")
+    /** The chosen files: several come back as clip data, a single one as the intent's data. */
+    private static Uri[] picked(int resultCode, Intent data) {
+        if (resultCode != RESULT_OK || data == null) return null;
+        ClipData clip = data.getClipData();
+        if (clip == null || clip.getItemCount() == 0) return data.getData() == null ? null : new Uri[] {data.getData()};
+        List<Uri> uris = new ArrayList<>();
+        for (int i = 0; i < clip.getItemCount(); i++) if (clip.getItemAt(i).getUri() != null) uris.add(clip.getItemAt(i).getUri());
+        return uris.isEmpty() ? null : uris.toArray(new Uri[0]);
+    }
+
     private void handleIntent(Intent intent) {
         if (intent == null || intent.getAction() == null) return;
         String action = intent.getAction();
-        Uri file = null;
+        List<Uri> files = new ArrayList<>();
         CharSequence text = null;
         if (Intent.ACTION_SEND.equals(action)) {
-            file = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            Uri u = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (u != null) files.add(u);
             text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+            List<Uri> many = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (many != null) for (Uri u : many) if (u != null) files.add(u);
         } else if (Intent.ACTION_VIEW.equals(action)) {
-            file = intent.getData();
+            if (intent.getData() != null) files.add(intent.getData());
         } else {
             return;
         }
-        final Uri uri = file;
         final String type = intent.getType();
         final String shared = text == null ? null : text.toString();
-        if (uri == null && shared == null) return;
+        if (files.isEmpty() && shared == null) return;
         // Copy off the UI thread: a shared video can be large.
         new Thread(() -> {
-            if (uri != null) bridge.receiveFile(uri, type);
+            if (!files.isEmpty()) bridge.receiveFiles(files, type);
             else bridge.receiveText(shared);
         }).start();
     }

@@ -12,6 +12,8 @@ import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -20,6 +22,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.RandomAccessFile;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -43,7 +48,7 @@ public class NativeBridge {
 
     // what was shared to the app, waiting for the page to take it
     private volatile JSONObject incoming;
-    private volatile File incomingFile;
+    private volatile List<File> incomingFiles = Collections.emptyList();
 
     NativeBridge(MainActivity activity) {
         this.activity = activity;
@@ -152,66 +157,68 @@ public class NativeBridge {
             JSONObject o = new JSONObject();
             o.put("kind", "text");
             o.put("text", text.length() > 1_000_000 ? text.substring(0, 1_000_000) : text);
-            setIncoming(o, null);
+            setIncoming(o, Collections.emptyList());
         } catch (Exception ignored) {
         }
     }
 
-    /** Called by the activity (on a worker thread) for a file shared to or opened with the app. */
-    void receiveFile(Uri uri, String mime) {
-        String name = "shared-file";
-        long declared = -1;
+    /** Called by the activity (on a worker thread) for files shared to or opened with the app. */
+    void receiveFiles(List<Uri> uris, String mime) {
+        String error = null;
+        List<File> copies = new ArrayList<>();
+        JSONArray list = new JSONArray();
+        deleteTree(inDir);
+        try {
+            long total = 0;
+            for (Uri uri : uris) {
+                // never let another app point us at our own private files
+                if (!"content".equals(uri.getScheme())) throw new IOException("not a shared file");
+                String name = safeName(displayName(uri));
+                File dir = new File(inDir, "f" + seq.incrementAndGet());
+                if (!dir.mkdirs()) throw new IOException("no cache dir");
+                File f = new File(dir, name);
+                long size = 0;
+                try (InputStream in = activity.getContentResolver().openInputStream(uri); OutputStream out = new FileOutputStream(f)) {
+                    if (in == null) throw new IOException("can't read");
+                    byte[] buf = new byte[1 << 16];
+                    int r;
+                    while ((r = in.read(buf)) > 0) {
+                        size += r;
+                        if (total + size > MAX_INCOMING) throw new IOException("too-large");
+                        out.write(buf, 0, r);
+                    }
+                }
+                total += size;
+                String type = uris.size() == 1 ? mime : activity.getContentResolver().getType(uri);
+                list.put(new JSONObject().put("name", name).put("mime", type == null ? "" : type).put("size", size));
+                copies.add(f);
+            }
+        } catch (Exception e) {
+            deleteTree(inDir);
+            copies.clear();
+            error = "too-large".equals(e.getMessage()) ? "too-large" : "unreadable";
+        }
+        try {
+            JSONObject o = new JSONObject().put("kind", "files").put("files", list);
+            if (error != null) o.put("error", error);
+            setIncoming(o, copies);
+        } catch (JSONException ignored) {
+        }
+    }
+
+    private String displayName(Uri uri) {
         try (Cursor c = activity.getContentResolver().query(uri, null, null, null, null)) {
             if (c != null && c.moveToFirst()) {
                 int n = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                int s = c.getColumnIndex(OpenableColumns.SIZE);
-                if (n >= 0 && !c.isNull(n)) name = c.getString(n);
-                if (s >= 0 && !c.isNull(s)) declared = c.getLong(s);
+                if (n >= 0 && !c.isNull(n)) return c.getString(n);
             }
         } catch (Exception ignored) {
         }
-        try {
-            JSONObject o = new JSONObject();
-            o.put("kind", "file");
-            o.put("name", safeName(name));
-            o.put("mime", mime == null ? "" : mime);
-            if (declared > MAX_INCOMING) {
-                o.put("error", "too-large");
-                setIncoming(o, null);
-                return;
-            }
-            deleteTree(inDir);
-            File dir = new File(inDir, "f" + seq.incrementAndGet());
-            if (!dir.mkdirs()) throw new IOException("no cache dir");
-            File f = new File(dir, safeName(name));
-            long total = 0;
-            try (InputStream in = activity.getContentResolver().openInputStream(uri); OutputStream out = new FileOutputStream(f)) {
-                if (in == null) throw new IOException("can't read");
-                byte[] buf = new byte[1 << 16];
-                int r;
-                while ((r = in.read(buf)) > 0) {
-                    total += r;
-                    if (total > MAX_INCOMING) throw new IOException("too-large");
-                    out.write(buf, 0, r);
-                }
-            }
-            o.put("size", total);
-            setIncoming(o, f);
-        } catch (Exception e) {
-            deleteTree(inDir);
-            try {
-                JSONObject o = new JSONObject();
-                o.put("kind", "file");
-                o.put("name", safeName(name));
-                o.put("error", "too-large".equals(e.getMessage()) ? "too-large" : "unreadable");
-                setIncoming(o, null);
-            } catch (Exception ignored) {
-            }
-        }
+        return "shared-file";
     }
 
-    private void setIncoming(JSONObject info, File file) {
-        incomingFile = file;
+    private void setIncoming(JSONObject info, List<File> files) {
+        incomingFiles = files;
         incoming = info;
         activity.incomingReady();
     }
@@ -225,8 +232,9 @@ public class NativeBridge {
     }
 
     @JavascriptInterface
-    public String incomingRead(double offset, int length) {
-        File f = incomingFile;
+    public String incomingRead(int index, double offset, int length) {
+        List<File> files = incomingFiles;
+        File f = index >= 0 && index < files.size() ? files.get(index) : null;
         if (f == null || length <= 0 || length > 4 * 1024 * 1024) return "";
         try (RandomAccessFile raf = new RandomAccessFile(f, "r")) {
             long off = (long) offset;
@@ -242,14 +250,14 @@ public class NativeBridge {
 
     @JavascriptInterface
     public void incomingDone() {
-        incomingFile = null;
+        incomingFiles = Collections.emptyList();
         deleteTree(inDir);
     }
 
     // ------------------------------------------------------------ housekeeping
     /** Remove output files older than maxAgeMs (0 = all, including anything shared in). */
     void clearOutput(long maxAgeMs) {
-        if (maxAgeMs == 0 && incomingFile == null) deleteTree(inDir);
+        if (maxAgeMs == 0 && incomingFiles.isEmpty()) deleteTree(inDir);
         File[] dirs = outDir.listFiles();
         if (dirs == null) return;
         long now = System.currentTimeMillis();
