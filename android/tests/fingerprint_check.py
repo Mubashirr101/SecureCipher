@@ -71,7 +71,7 @@ def wait(pattern=None, rid=None, timeout=40):
         time.sleep(1)
     show("timeout")
     for line in adb("logcat", "-d", "-t", "4000").splitlines():
-        if re.search(r"CONSOLE|iometric|ingerprint|keystore2|AndroidRuntime", line):
+        if re.search(r"CONSOLE|iometric|ingerprint|AuthSession|FATAL|securecipher", line):
             print(line)
     sys.exit(f"FAILED: never saw {pattern or rid}")
 
@@ -81,10 +81,10 @@ def tap(pattern=None, rid=None, timeout=40):
     time.sleep(1)
 
 
-def fill(rid, text):
+def fill(rid, text, key="111"):   # 111 hides the keyboard, 66 is Enter
     tap(rid=rid)
     sh("input", "text", text)
-    sh("input", "keyevent", "111")   # hide the keyboard
+    sh("input", "keyevent", key)
     time.sleep(1)
 
 
@@ -134,8 +134,7 @@ def main():
     tap(r"^Create a vault$|^Create vault$|^Create$")
     fill("cUser", "alex")
     fill("cPw", "correcthorsebattery")
-    fill("cPw2", "correcthorsebattery")
-    tap(rid="createBtn")
+    fill("cPw2", "correcthorsebattery", key="66")
     wait(r"alex's vault", timeout=90)
     tap(r"^More")
     tap(r"Turn on fingerprint unlock")
