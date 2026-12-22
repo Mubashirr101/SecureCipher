@@ -1,0 +1,19 @@
+SecureCipher keeps your messages, files and passwords private. Everything happens on your phone: the app has no internet permission, no ads, no trackers and no account.
+
+<b>What it does</b>
+<ul>
+<li><b>Text:</b> encrypt messages with a passphrase or key (AES-256-GCM), or with RSA public keys and signatures</li>
+<li><b>Files:</b> lock one file or several at once, packed into a single encrypted file that hides their names</li>
+<li><b>Hidden messages:</b> hide a message inside an ordinary picture, optionally with a password</li>
+<li><b>Password vault:</b> logins and notes behind one master password, with fingerprint or face unlock, auto-lock, a password generator and a health check for weak or reused passwords</li>
+<li><b>QR codes:</b> pass a key to another device by showing it on one screen and scanning it with the other</li>
+<li><b>Import:</b> bring passwords in from Chrome, Firefox, Bitwarden, KeePass, LastPass, Proton Pass and others (CSV)</li>
+</ul>
+
+Share text or files from any app to SecureCipher to encrypt or decrypt them.
+
+<b>Works with your computer</b>
+Text, files, pictures and encrypted vault backups open in the SecureCipher desktop and web versions too, and the other way round.
+
+<b>Good to know</b>
+There is no password reset. If you forget your master password or a passphrase, nobody can recover the data, so keep an encrypted backup and remember the password. The camera is used only to scan QR codes. Screenshots are blocked inside the app.

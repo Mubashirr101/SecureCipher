@@ -63,13 +63,21 @@ Everything runs locally: nothing is ever sent over the internet.
 
 ## Screenshots
 
+### On your phone
+
+| Home | Several files at once | Password vault | Password health | QR codes |
+|---|---|---|---|---|
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-home.png" width="180" alt="Home"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-files.png" width="180" alt="Several files at once"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-vault.png" width="180" alt="Password vault"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6-health.png" width="180" alt="Password health"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7-qr.png" width="180" alt="A key as a QR code"> |
+
+### On your computer
+
 **Home**
 ![Home page](img/home.png)
 
 **Text encryption**
 ![Text encryption](img/text.png)
 
-**File encryption**
+**File encryption: a file, several, or a whole folder**
 ![File encryption](img/files.png)
 
 **Steganography**
@@ -78,8 +86,11 @@ Everything runs locally: nothing is ever sent over the internet.
 **Password vault**
 ![Password vault](img/vault.png)
 
+**Password health check**
+
+<img src="img/health.png" width="560" alt="Password health check">
+
 **Light theme**
-![Text encryption, light theme](img/text_light.png)
 ![Password vault, light theme](img/vault_light.png)
 
 ## How it protects your data
@@ -142,7 +153,9 @@ node web/tests/e2e.cjs
 
 `web/src/` holds the phone-first web app: plain JavaScript using the browser's built-in WebCrypto (plus the vendored `scrypt-js` (MIT), `qrcode-generator` (MIT) and `jsQR` (Apache-2.0)), with no frameworks and no network access. `web/build.py` (Python standard library only) inlines everything into a single HTML file whose Content-Security-Policy pins each script by hash and forbids all network connections.
 
-`android/` is a small native wrapper that serves that same file from inside the APK. CI builds it with Gradle, verifies the signature and that it requests no INTERNET permission, then launches it on an Android emulator to check that it starts cleanly. To build it yourself: run `python web/build.py`, copy `web/dist/index.html` to `android/app/build/webapp/`, then `gradle -p android assembleRelease` (Android SDK and JDK 17 required).
+`android/` is a small native wrapper that serves that same file from inside the APK. CI builds it with Gradle, verifies the signature and that it requests no INTERNET permission, then launches it on an Android emulator to check that it starts cleanly. To build it yourself: run `python web/build.py`, copy `web/dist/index.html` to `android/app/build/webapp/`, then `gradle -p android assembleRelease` (Android SDK, JDK 17 and Gradle 9.6 required).
+
+The APK is reproducible: CI rebuilds it from a clean copy and checks that the result matches the signed one. `packaging/screenshots.py` and `packaging/screenshots.cjs` retake the screenshots with demo data, and `packaging/fdroid/` holds the F-Droid build recipe.
 
 ## Project layout
 
@@ -152,7 +165,8 @@ securecipher/
   core/                    cryptography, no GUI code (text, rsa, files, stego, vault, keys)
   ui/                      PySide6 interface (app window, theme, widgets, pages/)
   resources/               icons and fonts
-packaging/                 PyInstaller spec and release notes
+packaging/                 PyInstaller spec, release notes, screenshot scripts, F-Droid recipe
+fastlane/                  app store texts and phone screenshots
 tests/                     pytest suite
 web/                       phone/browser app (src/, build.py, tests/)
 android/                   Android wrapper for the web app

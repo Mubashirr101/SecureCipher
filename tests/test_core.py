@@ -391,3 +391,12 @@ def test_encrypt_many_failure_leaves_nothing(tmp_path):
         files.encrypt_many([str(tmp_path / "a")], str(tmp_path / "a"), "long passphrase")
     assert sorted(p.name for p in tmp_path.iterdir()) == ["a", "empty"]
 
+
+
+def test_version_code_matches_version():
+    import securecipher
+    major, minor, patch = map(int, securecipher.__version__.split("."))
+    assert securecipher.__version_code__ == major * 10000 + minor * 100 + patch
+    root = os.path.join(os.path.dirname(__file__), "..")
+    assert os.path.exists(os.path.join(root, "fastlane/metadata/android/en-US/changelogs",
+                                       f"{securecipher.__version_code__}.txt"))

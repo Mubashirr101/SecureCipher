@@ -1,0 +1,35 @@
+Categories:
+  - File Encryption & Vault
+  - Password & 2FA
+License: GPL-3.0-only
+AuthorName: Mubashir Shaikh
+WebSite: https://mubashirr101.github.io/SecureCipher/
+SourceCode: https://github.com/Mubashirr101/SecureCipher
+IssueTracker: https://github.com/Mubashirr101/SecureCipher/issues
+Changelog: https://github.com/Mubashirr101/SecureCipher/releases
+
+AutoName: SecureCipher
+
+RepoType: git
+Repo: https://github.com/Mubashirr101/SecureCipher.git
+Binaries: https://github.com/Mubashirr101/SecureCipher/releases/download/v%v/SecureCipher.apk
+
+Builds:
+  - versionName: 2.3.0
+    versionCode: 20300
+    commit: v2.3.0
+    subdir: android/app
+    gradle:
+      - yes
+    build:
+      - python3 ../../web/build.py --out ../../web/dist
+      - mkdir -p build/webapp
+      - cp ../../web/dist/index.html build/webapp/
+
+AllowedAPKSigningKeys: 109cc85db5108b3c7aadbc52b276ca585c9090c7081c5da72f026cc5fbf73c36
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[2-9]\.
+UpdateCheckData: securecipher/__init__.py|__version_code__\s=\s(\d+)|.|__version__\s=\s"([\d.]+)"
+CurrentVersion: 2.3.0
+CurrentVersionCode: 20300

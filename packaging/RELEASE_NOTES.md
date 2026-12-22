@@ -10,20 +10,16 @@
 > Windows SmartScreen may say "Windows protected your PC" because the exe isn't code-signed.
 > Click **More info → Run anyway**. Each download has a `.sha256` checksum to check it against.
 
-## What's new in 2.2
+## What's new in 2.3
 
-**Phone**
-- **Fingerprint / face unlock** for the vault (Android). Turn it on in the vault's *More* menu; the key is kept in the phone's secure hardware, and your master password still works
-- **Share to SecureCipher**: share text, files or pictures from any app into SecureCipher, or open `.encrypted` files with it
-- **Scan QR codes** with the camera, or from a picture
+- **Encrypt several files or a whole folder at once.** They are packed into one encrypted file that also hides the names; decrypting gives you an ordinary `.zip`. Versions back to 2.0 can open it too
+- **Decrypt several files in one go.** A damaged file or wrong key doesn't stop the others
+- **Android: share several files or photos** to SecureCipher together. (Whole folders can be chosen on a computer; on the phone, select the files instead)
+- Android app built with the current Android tools, and it can now be rebuilt from source to exactly the same APK
 
-**Everywhere**
-- **QR codes**: show a key, your public key or an encrypted message as a QR code to move it between devices without copying
-- **Import from other password managers**: Chrome, Edge, Firefox, Safari, Bitwarden, 1Password, LastPass, KeePass/KeePassXC, Proton Pass, Dashlane and more (CSV export). Duplicates are skipped
-- **Password health check**: finds weak, reused and old passwords, and opens them so you can change them
-- The username is remembered on the unlock screen
-- Fixed: after changing the master password in the phone app, the open vault kept using the old account details until it was locked
-- Added a [security policy](https://github.com/Mubashirr101/securecipher/blob/v2/SECURITY.md) with a private way to report problems, and automatic dependency updates
+## Since 2.2
+
+Fingerprint / face unlock and *Share to SecureCipher* on Android, QR codes for keys and messages, import from other password managers, and a password health check.
 
 ## Since 2.1
 

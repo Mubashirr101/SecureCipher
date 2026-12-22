@@ -153,7 +153,7 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "9.6.0"
+          gradle-version: "9.6.0"   # keep in step with android/gradle/wrapper/gradle-wrapper.properties
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -182,9 +182,19 @@ jobs:
           echo "::add-mask::$pw"
           { echo "SC_KEYSTORE=$ks"; echo "SC_KEYSTORE_PASSWORD=$pw"; echo "SC_KEY_PASSWORD=$pw"; echo "SC_KEY_ALIAS=securecipher"; } >> "$GITHUB_ENV"
       - name: Build the APK
-        env:
-          VERSION_CODE: ${{ github.run_number }}
         run: gradle -p android --no-daemon assembleRelease
+      - name: Rebuild from a clean copy the way F-Droid does, and compare
+        run: |
+          pip install -q apksigcopier
+          git worktree add -q "$RUNNER_TEMP/clean" HEAD && cd "$RUNNER_TEMP/clean/android/app"
+          python3 ../../web/build.py --out ../../web/dist
+          mkdir -p build/webapp && cp ../../web/dist/index.html build/webapp/
+          env -u SC_KEYSTORE gradle -p .. --no-daemon --no-build-cache assembleRelease
+          export PATH="$PATH:$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          # passes only if our signature is valid on the independently built, unsigned APK
+          apksigcopier compare "$GITHUB_WORKSPACE/android/app/build/outputs/apk/release/app-release.apk" \
+            --unsigned build/outputs/apk/release/app-release-unsigned.apk
+          echo "The APK is reproducible"
       - name: Verify and checksum
         run: |
           apk=android/app/build/outputs/apk/release/app-release.apk

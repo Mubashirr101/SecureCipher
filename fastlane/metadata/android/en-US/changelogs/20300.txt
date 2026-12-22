@@ -1,0 +1,4 @@
+- Encrypt several files at once: they are packed into one encrypted file that also hides the names
+- Share several files or photos to SecureCipher in one go
+- Decrypt several files at once
+- Built with current Android tools

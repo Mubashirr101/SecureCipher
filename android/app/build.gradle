@@ -1,7 +1,9 @@
 plugins { id "com.android.application" }
 
 // Version comes from the desktop package so all builds stay in step.
-def pyVersion = (new File(rootDir, "../securecipher/__init__.py").text =~ /__version__\s*=\s*"([^"]+)"/)[0][1]
+def pyInit = new File(rootDir, "../securecipher/__init__.py").text
+def pyVersion = (pyInit =~ /__version__\s*=\s*"([^"]+)"/)[0][1]
+def pyVersionCode = (pyInit =~ /__version_code__\s*=\s*(\d+)/)[0][1] as int
 
 android {
     namespace = "io.github.mubashirr101.securecipher"
@@ -12,7 +14,14 @@ android {
         minSdk = 26
         targetSdk = 35
         versionName = pyVersion
-        versionCode = (System.getenv("VERSION_CODE") ?: "1") as int
+        versionCode = pyVersionCode
+    }
+
+    // Leave out Google's encrypted dependency list and the git details, so that anyone
+    // (F-Droid included) can rebuild exactly the same APK from the source.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     signingConfigs {
@@ -32,7 +41,8 @@ android {
             minifyEnabled = true
             shrinkResources = true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
-            signingConfig = signingConfigs.release
+            vcsInfo.include = false
+            if (System.getenv("SC_KEYSTORE")) signingConfig = signingConfigs.release   // unsigned otherwise
         }
     }
 
