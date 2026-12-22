@@ -1001,7 +1001,7 @@
     const item = $('#vaultMenu [data-act="bio"]');
     const ok = Platform.bioStatus() === "ok" || (Vault.session && Vault.session.user.bio);
     item.classList.toggle("hidden", !ok);
-    item.textContent = Vault.session && Vault.session.user.bio ? "Turn off fingerprint unlock" : "Turn on fingerprint unlock";
+    item.textContent = Vault.session && Vault.session.user.bio ? "Turn off fingerprint unlock for this vault" : "Turn on fingerprint unlock for this vault";
   }
   async function openVault() {
     updateBioMenu();

@@ -447,7 +447,7 @@ print(sorted((i.filename, i.file_size) for i in z.infolist()))`, path.join(__dir
   await nPage.waitForSelector("#vaultView:not(.hidden)", { timeout: 60000 });
   await nPage.evaluate(() => SCApp.Vault.save({ id: null, site: "bio-site", username: "u", password: "p", notes: "" }));
   await nPage.click("#vaultMenuBtn");
-  check(await nPage.textContent('#vaultMenu [data-act="bio"]') === "Turn on fingerprint unlock", "fingerprint option offered in the app");
+  check(await nPage.textContent('#vaultMenu [data-act="bio"]') === "Turn on fingerprint unlock for this vault", "fingerprint option offered in the app");
   await nPage.click('#vaultMenu [data-act="bio"]');
   await nPage.waitForFunction(() => /is on/.test(document.querySelector("#dlgTitle").textContent));
   await nPage.click("#dlgBtns button");
