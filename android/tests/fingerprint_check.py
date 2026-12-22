@@ -26,10 +26,21 @@ def nodes():
         sh("rm", "-f", "/sdcard/u.xml")
         sh("uiautomator", "dump", "/sdcard/u.xml")
         try:
-            return list(ET.fromstring(adb("exec-out", "cat", "/sdcard/u.xml")).iter("node"))
+            found = list(ET.fromstring(adb("exec-out", "cat", "/sdcard/u.xml")).iter("node"))
         except ET.ParseError:
             time.sleep(1)
+            continue
+        busy = [n for n in found if label(n) == "Wait"]   # "... isn't responding": slow emulator
+        if not busy:
+            return found
+        press(busy[0])
+        time.sleep(3)
     return []
+
+
+def press(n):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+    sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
 
 
 def label(n):
@@ -59,7 +70,6 @@ def wait(pattern=None, rid=None, timeout=40):
             return n
         time.sleep(1)
     show("timeout")
-    print(adb("logcat", "-d", "-t", "4000").split("beginning of main")[-1][-1:], end="")
     for line in adb("logcat", "-d", "-t", "4000").splitlines():
         if re.search(r"CONSOLE|iometric|ingerprint|keystore2|AndroidRuntime", line):
             print(line)
@@ -67,9 +77,7 @@ def wait(pattern=None, rid=None, timeout=40):
 
 
 def tap(pattern=None, rid=None, timeout=40):
-    n = wait(pattern, rid, timeout)
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
-    sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+    press(wait(pattern, rid, timeout))
     time.sleep(1)
 
 
@@ -88,27 +96,29 @@ def finger(n=1):
 
 
 def enroll_finger():
-    print(sh("locksettings", "set-pin", PIN))
-    sh("am", "start", "-a", "android.settings.FINGERPRINT_ENROLL")
-    time.sleep(4)
-    for step in range(40):
-        if "enrollments" in sh("dumpsys", "fingerprint") and re.search(r'"count":[1-9]', sh("dumpsys", "fingerprint")):
-            print("fingerprint enrolled")
+    sh("settings", "put", "global", "hide_error_dialogs", "1")
+    print(sh("locksettings", "set-pin", PIN).strip())
+    time.sleep(20)   # let the emulator settle
+    sh("am", "start", "-W", "-a", "android.settings.FINGERPRINT_ENROLL")
+    time.sleep(5)
+    for _ in range(45):
+        if re.search(r'"count":[1-9]', sh("dumpsys", "fingerprint")):
+            print("ok  finger enrolled", flush=True)
             sh("input", "keyevent", "3")
             return
-        if find(r"PIN") is not None and find(r"^(I agree|More|Next)$") is None and find(r"re-?enter|enter your|confirm your") is not None:
+        seen = nodes()
+        words = [label(n) for n in seen if label(n)]
+        print("enrolling:", words[:12], flush=True)
+        button = next((n for n in seen if re.search(r"^(I agree|Agree|More|Next|Continue|OK|Start)$", label(n), re.I)), None)
+        if button is not None:
+            press(button)
+            time.sleep(2)
+        elif any(re.search(r"(enter|confirm|use) your (device )?PIN|re-enter", w, re.I) for w in words):
             sh("input", "text", PIN)
             sh("input", "keyevent", "66")
             time.sleep(3)
-            continue
-        b = find(r"^(I agree|Agree|More|Next|Continue|OK|Start)$")
-        if b is not None:
-            x1, y1, x2, y2 = map(int, re.findall(r"\d+", b.get("bounds")))
-            sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
-            time.sleep(2)
-            continue
-        finger()
-    show("enrolling")
+        else:
+            finger()
     sys.exit("FAILED: couldn't enroll a finger on the emulator")
 
 
